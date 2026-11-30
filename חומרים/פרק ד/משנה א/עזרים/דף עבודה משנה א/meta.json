@@ -1,0 +1,13 @@
+{
+  "id": "perek4-mishna1-worksheet",
+  "name": "דף עבודה – מסכת ברכות פרק ד' משנה א'",
+  "role": "עזרים",
+  "type": "file",
+  "pages": [],
+  "file": "worksheet.html",
+  "perek": 4,
+  "mish": 1,
+  "mishnayot": [
+    1
+  ]
+}

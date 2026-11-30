@@ -81,7 +81,7 @@ def read_json_file(path, fallback):
 
 def write_json_file(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def pdf_to_pages(pdf_path, dest):
@@ -104,7 +104,7 @@ def item_from_meta(meta_path, role, perek):
     rel = meta_path.parent.relative_to(ROOT).as_posix()
     pages = ["/%s/%s" % (rel, p) for p in meta.get("pages") or []]
     file_url = ("/%s/%s" % (rel, meta["file"])) if meta.get("file") else ""
-    return {
+    item = {
         "id": meta.get("id") or rel,
         "name": meta.get("name") or meta_path.parent.name,
         "role": meta.get("role") or role,
@@ -116,6 +116,13 @@ def item_from_meta(meta_path, role, perek):
         "mish": int(meta["mish"]) if meta.get("mish") else mish_from_path(meta_path),
         "mishnayot": meta.get("mishnayot") or [],
     }
+    if not item.get("mish"):
+        item.pop("mish", None)
+    # Link-like rows in רישום.json always carry these keys, even when empty.
+    if item["type"] in ("lomda", "file", "link", "youtube", "video"):
+        item["youtubeId"] = meta.get("youtubeId") or ""
+        item["url"] = meta.get("url") or ""
+    return item
 
 
 def collect_folder_items(base, role, perek, items, seen):
@@ -146,12 +153,12 @@ def collect_chapter(perek):
     items = []
     seen = set()
     base = chapter_dir(perek)
-    for role in ("עזרים", "מבחנים", "סרטונים"):
+    for role in ("עזרים", "מבחנים", "סרטונים", "לומדות"):
         collect_folder_items(base, role, perek, items, seen)
     collect_links(links_path(perek), perek, None, items, seen)
     for mish_path in base.glob("משנה *"):
         mish = mish_from_path(mish_path)
-        for role in ("עזרים", "מבחנים", "סרטונים"):
+        for role in ("עזרים", "מבחנים", "סרטונים", "לומדות"):
             collect_folder_items(mish_path, role, perek, items, seen)
         collect_links(mish_path / "קישורים.json", perek, mish, items, seen)
     return items

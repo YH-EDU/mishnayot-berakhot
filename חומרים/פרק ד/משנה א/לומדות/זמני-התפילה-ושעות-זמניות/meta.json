@@ -1,0 +1,13 @@
+{
+  "id": "perek4-mishna1-zmanei-tefila",
+  "name": "זמני התפילה ושעות זמניות",
+  "role": "לומדות",
+  "type": "lomda",
+  "pages": [],
+  "file": "zmanei-tefila.html",
+  "perek": 4,
+  "mish": 1,
+  "mishnayot": [
+    1
+  ]
+}

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דף עבודה – מסכת ברכות פרק ד' משנה א'</title>
+    <!-- טעינת Tailwind CSS ופונט Assistant לקריאות גבוהה בעברית -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* הגדרות מידות A4 מדויקות להדפסה נקייה ללא גלישה */
+        :root {
+            --a4-width: 210mm;
+            --a4-height: 297mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #e2e8f0;
+            margin: 0;
+            padding: 20px 12px 90px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #0f172a;
+        }
+
+        .pages-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .page-container {
+            width: var(--a4-width);
+            min-width: var(--a4-width);
+            height: var(--a4-height);
+            background: #ffffff;
+            padding: 9.5mm 13mm 8.5mm 13mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 9px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* כותרת חלק נקייה עם פס הדגשה ימני */
+        .part-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            border-right: 4px solid #1e40af;
+            padding-right: 9px;
+            margin-bottom: 5px;
+        }
+
+        /* כרטיסייה מאווררת ואחידה */
+        .clean-card {
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 12px;
+            background-color: #ffffff;
+        }
+
+        /* שדה השלמה בולט ונוח לכתיבה בעיפרון */
+        .fill-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 22px;
+            padding: 0 6px;
+            background-color: #ffffff;
+            border: 1px dashed #94a3b8;
+            border-bottom: 2px solid #0f172a;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+
+        /* שורות כתיבה אמיתיות, מרווחות וברורות במיוחד להדפסה ולכתיבה בעיפרון */
+        .writing-lines {
+            position: relative;
+            width: 100%;
+            margin-top: 6px;
+            margin-bottom: 2px;
+        }
+
+        .write-line {
+            height: 28px;
+            width: 100%;
+            border-bottom: 1.5px solid #1e293b;
+        }
+
+        /* ציר זמן נקי ללא התנגשויות תוויות */
+        .timeline-track {
+            position: relative;
+            width: 100%;
+            height: 4px;
+            background-color: #334155;
+            border-radius: 999px;
+        }
+
+        .tick-mark {
+            position: absolute;
+            top: 50%;
+            width: 2px;
+            height: 12px;
+            background-color: #334155;
+            transform: translate(50%, -50%);
+        }
+
+        .tick-mark.edge-right {
+            right: 0;
+            transform: translateY(-50%);
+        }
+
+        .tick-mark.edge-left {
+            left: 0;
+            right: auto;
+            transform: translateY(-50%);
+        }
+
+        .tick-dot {
+            position: absolute;
+            top: 50%;
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1.5px currentColor;
+            transform: translate(50%, -50%);
+            z-index: 5;
+        }
+
+        .label-below {
+            position: absolute;
+            top: 12px;
+            transform: translateX(50%);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .label-below.edge-right {
+            right: 0;
+            transform: none;
+        }
+
+        .label-below.edge-left {
+            left: 0;
+            right: auto;
+            transform: none;
+        }
+
+        .label-above {
+            position: absolute;
+            bottom: 13px;
+            transform: translateX(50%);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* טבלת חישוב שעות זמניות אופקית ומרווחת */
+        .calc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            background-color: #ffffff;
+        }
+
+        .calc-table th,
+        .calc-table td {
+            border: 1.5px solid #94a3b8;
+            padding: 6px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .calc-table th {
+            background-color: #f1f5f9;
+            font-weight: 800;
+            color: #0f172a;
+            border-bottom: 2px solid #475569;
+        }
+
+        .calc-table td {
+            height: 44px;
+        }
+
+        /* כפתורי בחירה להקפה (כן / לא) */
+        .choice-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            padding: 2px 11px;
+            margin: 0 3px;
+            border: 1.5px solid #64748b;
+            border-radius: 999px;
+            background-color: #ffffff;
+            font-weight: 800;
+            font-size: 12.5px;
+        }
+
+        /* שכבת תשובון למורה – מוסתרת כברירת מחדל */
+        .ans {
+            visibility: hidden;
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        body.show-answers .ans {
+            visibility: visible;
+        }
+
+        .ans-overlay {
+            display: none;
+        }
+
+        body.show-answers .ans-overlay {
+            display: block;
+            position: absolute;
+            top: 1px;
+            right: 4px;
+            left: 4px;
+            color: #dc2626;
+            font-weight: 700;
+            font-size: 12.5px;
+            line-height: 28px;
+        }
+
+        /* הדגשות תשובון לשחרית (עיגול וריבוע) ולכן/לא */
+        body.show-answers .ans-circle {
+            border: 2.5px solid #dc2626;
+            border-radius: 999px;
+            padding: 0 7px;
+            margin-top: -2px;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+
+        body.show-answers .ans-square {
+            border: 2.5px solid #dc2626;
+            border-radius: 4px;
+            padding: 0 6px;
+            margin-top: -2px;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+
+        body.show-answers .ans-pick {
+            border-color: #dc2626;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* כפתורי שליטה למורה (אינם מודפסים) */
+        .floating-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* התאמות הדפסה מדויקות */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0 !important;
+            }
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .pages-wrapper {
+                gap: 0;
+                overflow: visible;
+            }
+            .page-container {
+                box-shadow: none;
+                border-radius: 0;
+                width: 210mm;
+                height: 297mm;
+                padding: 9.5mm 13mm 8.5mm 13mm;
+                margin: 0;
+                page-break-after: always;
+            }
+            .page-container:last-child {
+                page-break-after: auto;
+            }
+            .no-print {
+                display: none !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* הבטחת קווי כתיבה חדים וברורים בכל מדפסת, גם ללא הדפסת רקעים */
+            .write-line {
+                border-bottom: 1.5px solid #000000 !important;
+            }
+            .fill-box {
+                border-color: #64748b !important;
+                border-bottom: 2px solid #000000 !important;
+            }
+            .timeline-track {
+                background-color: #000000 !important;
+            }
+            .tick-mark {
+                background-color: #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pages-wrapper">
+
+        <!-- =================================================================== -->
+        <!-- ================== עמוד 1: זמני התפילות וצירי זמן ================= -->
+        <!-- =================================================================== -->
+        <div class="page-container">
+
+            <!-- כותרת נקייה ומזמינה -->
+            <header class="border-b-2 border-slate-800 pb-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold tracking-wide text-blue-800 uppercase">תושב"ע • כיתה ז'</div>
+                        <h1 class="text-[21px] font-extrabold text-slate-900 leading-tight m-0">מסכת ברכות – פרק ד' משנה א'</h1>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-[14px] font-bold text-slate-700">זמני התפילות לאורך היום והלילה</div>
+                        <div class="flex items-center gap-3 mt-1 text-[12.5px] font-semibold text-slate-700">
+                            <span>שם: <span class="inline-block w-32 border-b border-slate-500"></span></span>
+                            <span>תאריך: <span class="inline-block w-20 border-b border-slate-500"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- פתיח קצר וברור -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-[12.5px] text-slate-700 flex items-center justify-between gap-3">
+                <span>פתחו את משנה א'. לפניכם צירי זמן של יום שלם (מהנץ החמה – שעה 0, ועד השקיעה – שעה 12). עקבו אחרי ההוראה בכל תפילה.</span>
+                <span class="shrink-0 text-[11.5px] font-bold text-slate-800 bg-white border border-slate-300 px-2 py-0.5 rounded-md">
+                    שדה <span class="fill-box w-8 min-h-[15px] mx-0.5"></span> = למילוי
+                </span>
+            </div>
+
+            <!-- ================= חלק 1: שלושת צירי הזמן ================= -->
+            <section class="flex flex-col gap-2">
+                <div class="part-heading">
+                    <h2 class="text-[15.5px] font-extrabold text-slate-900 m-0">חלק 1 • קוראים את המשנה על ציר הזמן</h2>
+                    <span class="text-[11.5px] font-semibold text-slate-500">תנא קמא (חכמים) מול רבי יהודה</span>
+                </div>
+
+                <!-- 1. תפילת שחרית (משימת הקפה מגוונת על הציר) -->
+                <div class="clean-card">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="font-extrabold text-[14px] text-blue-900">1. תפילת השחר (שחרית)</div>
+                        <span class="text-[11.5px] font-bold bg-blue-50 text-blue-900 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                            תחילת הזמן: הנץ החמה (שעה 0)
+                        </span>
+                    </div>
+
+                    <p class="text-[12.5px] font-semibold text-slate-800 m-0 mb-2.5">
+                        סמנו ישירות על הציר: הקיפו ב<span class="inline-block border-2 border-blue-800 rounded-full px-1.5 mx-0.5 font-extrabold text-blue-900">עיגול</span> את שעת הסיום של <strong>חכמים (תנא קמא)</strong>, וב<span class="inline-block border-2 border-blue-800 rounded-sm px-1.5 mx-0.5 font-extrabold text-blue-900">ריבוע</span> את שעת הסיום של <strong>רבי יהודה</strong>.
+                    </p>
+
+                    <!-- ציר שחרית מרווח ללא שום עומס -->
+                    <div class="pt-1 pb-7 px-2">
+                        <div class="timeline-track">
+                            <div class="tick-mark edge-right"></div>
+                            <span class="label-below edge-right">0 (הנץ)</span>
+
+                            <div class="tick-mark" style="right: 16.67%;"></div>
+                            <span class="label-below" style="right: 16.67%;">2 שעות</span>
+
+                            <div class="tick-mark" style="right: 33.33%;"></div>
+                            <span class="label-below ans-square" style="right: 33.33%;">4 שעות</span>
+
+                            <div class="tick-mark" style="right: 50%;"></div>
+                            <span class="label-below ans-circle" style="right: 50%;">6 (חצות)</span>
+
+                            <div class="tick-mark" style="right: 66.67%;"></div>
+                            <span class="label-below" style="right: 66.67%;">8 שעות</span>
+
+                            <div class="tick-mark" style="right: 83.33%;"></div>
+                            <span class="label-below" style="right: 83.33%;">10 שעות</span>
+
+                            <div class="tick-mark edge-left"></div>
+                            <span class="label-below edge-left">12 (שקיעה)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. תפילת מנחה + חישוב פלג המנחה -->
+                <div class="clean-card">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="font-extrabold text-[14px] text-amber-900">2. תפילת המנחה</div>
+                        <span class="text-[11.5px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                            תחילת הזמן: חצי שעה אחרי חצות (6:30)
+                        </span>
+                    </div>
+
+                    <!-- ציר מנחה: נקודות יום מתחת לקו, ציוני מנחה מעל הקו (ללא חפיפה) -->
+                    <div class="pt-7 pb-6 px-2">
+                        <div class="timeline-track">
+                            <!-- נקודות בסיס מתחת לציר -->
+                            <div class="tick-mark edge-right"></div>
+                            <span class="label-below edge-right">0 (הנץ)</span>
+
+                            <div class="tick-mark" style="right: 50%;"></div>
+                            <span class="label-below" style="right: 50%;">6 (חצות)</span>
+
+                            <div class="tick-mark edge-left"></div>
+                            <span class="label-below edge-left">12 (שקיעה)</span>
+
+                            <!-- נקודות מנחה מעל הציר ברווח נדיב -->
+                            <div class="tick-dot text-amber-700 bg-amber-600" style="right: 54.17%;"></div>
+                            <span class="label-above bg-amber-50 border border-amber-400 text-amber-950" style="right: 54.17%;">מנחה גדולה (6:30)</span>
+
+                            <div class="tick-dot text-rose-700 bg-rose-600" style="right: 79.17%;"></div>
+                            <span class="label-above bg-rose-50 border border-rose-400 text-rose-950" style="right: 79.17%;">מנחה קטנה (9:30)</span>
+
+                            <div class="tick-dot text-purple-700 bg-purple-600" style="right: 89.58%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- שני פסי טווח נקיים להשלמת הדעות -->
+                    <div class="flex flex-col gap-1.5 px-2 mt-0.5">
+                        <div class="flex items-center w-full">
+                            <div class="flex items-center justify-end gap-2 pl-2.5 text-[12.5px] font-bold text-slate-800 shrink-0" style="width: 54.17%;">
+                                <span>דעת</span>
+                                <span class="fill-box w-28"><span class="ans">רבי יהודה</span></span>
+                                <span class="text-slate-400">◄</span>
+                            </div>
+                            <div class="h-6 bg-purple-100 border border-purple-500 rounded-md flex items-center justify-center text-[11.5px] font-extrabold text-purple-950 shrink-0" style="width: 35.41%;">
+                                עד פלג המנחה
+                            </div>
+                            <div style="width: 10.42%;"></div>
+                        </div>
+
+                        <div class="flex items-center w-full">
+                            <div class="flex items-center justify-end gap-2 pl-2.5 text-[12.5px] font-bold text-slate-800 shrink-0" style="width: 54.17%;">
+                                <span>דעת</span>
+                                <span class="fill-box w-28"><span class="ans">חכמים / ת"ק</span></span>
+                                <span class="text-slate-400">◄</span>
+                            </div>
+                            <div class="h-6 bg-amber-100 border border-amber-500 rounded-md flex items-center justify-center text-[11.5px] font-extrabold text-amber-950 shrink-0" style="width: 45.83%;">
+                                עד הערב (שקיעה)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- חישוב פלג המנחה בזרימה אופקית נקייה -->
+                    <div class="mt-2 bg-purple-50/70 border border-purple-200 rounded-lg px-3 py-2">
+                        <div class="text-[12px] font-bold text-purple-950 mb-1.5">
+                            מגלים מתי בדיוק יוצא "פְּלַג הַמִּנְחָה":
+                            <span class="font-normal text-slate-700">"פְּלַג" = חצי — הנקודה האמצעית בדיוק בין מנחה קטנה (9:30) לשקיעה (12:00).</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[12px] font-semibold">
+                            <div class="flex-1 bg-white rounded-md border border-purple-200 px-2.5 py-1.5">
+                                <div class="text-[11px] text-purple-900 font-extrabold">1. מ-9:30 עד 12:00</div>
+                                <div class="mt-1">עוברות <span class="fill-box w-24"><span class="ans">שעתיים וחצי</span></span></div>
+                            </div>
+                            <span class="text-purple-400 font-extrabold text-[15px]">◄</span>
+                            <div class="flex-1 bg-white rounded-md border border-purple-200 px-2.5 py-1.5">
+                                <div class="text-[11px] text-purple-900 font-extrabold">2. חצי ("פלג") מזה</div>
+                                <div class="mt-1">הוא <span class="fill-box w-24"><span class="ans">שעה ורבע</span></span></div>
+                            </div>
+                            <span class="text-purple-400 font-extrabold text-[15px]">◄</span>
+                            <div class="flex-1 bg-white rounded-md border border-purple-200 px-2.5 py-1.5">
+                                <div class="text-[11px] text-purple-900 font-extrabold">3. מוסיפים ל-9:30</div>
+                                <div class="mt-1">
+                                    <span class="fill-box w-9"><span class="ans">10</span></span> שע' ו-<span class="fill-box w-9"><span class="ans">45</span></span> דק'
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. תפילת מוספין -->
+                <div class="clean-card">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="font-extrabold text-[14px] text-emerald-900">3. תפילת המוספין (שבת, ראש חודש וחגים)</div>
+                        <span class="text-[11.5px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            תחילת הזמן: בבוקר (אחרי שחרית)
+                        </span>
+                    </div>
+
+                    <div class="pt-1 pb-6 px-2">
+                        <div class="timeline-track">
+                            <div class="tick-mark edge-right"></div>
+                            <span class="label-below edge-right">0 (בוקר)</span>
+
+                            <div class="tick-dot text-emerald-700 bg-emerald-600" style="right: 58.33%;"></div>
+                            <span class="label-below text-emerald-900 font-extrabold" style="right: 58.33%;">7 שעות</span>
+
+                            <div class="tick-mark edge-left"></div>
+                            <span class="label-below edge-left">12 (כל היום)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 px-2">
+                        <div class="flex items-center w-full">
+                            <div class="h-6 bg-emerald-100 border border-emerald-500 rounded-md flex items-center justify-center text-[11.5px] font-extrabold text-emerald-950 shrink-0" style="width: 58.33%;">
+                                עד שבע שעות
+                            </div>
+                            <div class="flex items-center gap-2 pr-2.5 text-[12.5px] font-bold text-slate-800 flex-1">
+                                <span class="text-slate-400">◄</span>
+                                <span>דעת</span>
+                                <span class="fill-box w-28"><span class="ans">רבי יהודה</span></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center w-full">
+                            <div class="h-6 bg-slate-100 border border-slate-400 rounded-md flex items-center justify-center gap-2 text-[12.5px] font-bold text-slate-800 w-full">
+                                <span>דעת</span>
+                                <span class="fill-box w-28 min-h-[19px] bg-white"><span class="ans">חכמים / ת"ק</span></span>
+                                <span>: כל היום (עד השקיעה)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק 2: תפילת הערב ("אין לה קבע") ================= -->
+            <section class="flex flex-col">
+                <div class="part-heading">
+                    <h2 class="text-[15.5px] font-extrabold text-slate-900 m-0">חלק 2 • תפילת הערב – מה הכוונה "אֵין לָהּ קֶבַע"?</h2>
+                </div>
+
+                <div class="clean-card flex flex-col gap-3 py-3 px-3.5 bg-slate-50/50">
+                    <!-- קטע מידע תמציתי ובהיר -->
+                    <div class="grid grid-cols-2 gap-3 text-[12.5px] leading-snug">
+                        <div class="bg-white border border-slate-200 rounded-lg p-2">
+                            <div class="font-extrabold text-blue-900 mb-0.5">1. מבחינת הזמן:</div>
+                            לתפילת ערבית אין שעת סיום מוקדמת כמו לשחרית – מותר להתפלל אותה במשך <strong>כל הלילה</strong> (עד עלות השחר).
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-lg p-2">
+                            <div class="font-extrabold text-blue-900 mb-0.5">2. מבחינת החובה:</div>
+                            מעיקר הדין ערבית נקבעה כ<strong>תפילת רשות</strong> ולא כחובה גמורה (אך עם ישראל קיבל אותה על עצמו כחובה).
+                        </div>
+                    </div>
+
+                    <!-- שתי שאלות ממוקדות עם ריווח מאוזן ושורות כתיבה חדות -->
+                    <div class="flex flex-col gap-2.5 text-[12.5px]">
+                        <div class="font-semibold">
+                            <strong>א.</strong> השלימו לפי המידע: מעיקר הדין תפילת ערבית היא
+                            <span class="fill-box w-24 mx-0.5"><span class="ans">רשות</span></span>,
+                            ומותר להתפלל אותה במשך
+                            <span class="fill-box w-36 mx-0.5"><span class="ans">כל הלילה</span></span>.
+                        </div>
+                        <div class="pt-0.5">
+                            <div class="font-bold text-slate-800 mb-1">
+                                <strong>ב. שאלת מחשבה:</strong> מדוע לדעתכם התירו להתפלל ערבית כל הלילה, ולא קבעו לה שעת סיום מוקדמת כמו לשחרית?
+                            </div>
+                            <div class="writing-lines">
+                                <div class="write-line"></div>
+                                <div class="write-line"></div>
+                                <div class="write-line"></div>
+                                <div class="ans-overlay">כי אין עוד תפילה אחרי ערבית עד הבוקר, וגם כדי להקל על אנשים שחוזרים מעבודתם בשעה מאוחרת.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="text-center text-[11px] font-bold text-slate-400 mt-auto">עמוד 1 מתוך 2</div>
+        </div>
+
+
+        <!-- =================================================================== -->
+        <!-- ================== עמוד 2: סדנה מרווחת לחישוב שעות זמניות ========= -->
+        <!-- =================================================================== -->
+        <div class="page-container">
+
+            <!-- כותרת עמוד 2 -->
+            <header class="border-b-2 border-slate-800 pb-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold tracking-wide text-blue-800 uppercase">תושב"ע • כיתה ז'</div>
+                        <h1 class="text-[20px] font-extrabold text-slate-900 leading-tight m-0">סדנת תרגול: חישוב שעות זמניות</h1>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-400 text-amber-950 font-extrabold text-[12.5px] px-3 py-1 rounded-full">
+                        🧮 בעמוד זה מותר להשתמש במחשבון
+                    </div>
+                </div>
+            </header>
+
+            <!-- הסבר קצר וברור על שעה זמנית -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-lg px-3.5 py-2 text-[13px] leading-snug text-slate-800">
+                <strong>איך עובד השעון ההלכתי?</strong> היום (מהנץ החמה עד השקיעה) מתחלק תמיד ל-<strong>12 שעות שוות</strong> ("שעות זמניות").
+                <br>
+                בקיץ היום ארוך יותר – ולכן כל שעה זמנית ארוכה מ-60 דקות. בחורף היום קצר – ולכן כל שעה זמנית קצרה מ-60 דקות.
+            </div>
+
+            <!-- ================= חלק 3: מציאת אורך שעה זמנית אחת ================= -->
+            <section>
+                <div class="part-heading">
+                    <h2 class="text-[15.5px] font-extrabold text-slate-900 m-0">משימה 1 • כמה דקות יש בשעה זמנית אחת?</h2>
+                    <span class="text-[11.5px] font-semibold text-slate-500">מחשבים לפי אורך היום ÷ 12</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- כרטיס יום קיץ -->
+                    <div class="clean-card border-amber-300 bg-amber-50/30 flex flex-col gap-2">
+                        <div class="flex items-center justify-between border-b border-amber-200 pb-1.5">
+                            <span class="font-extrabold text-[14px] text-amber-950">☀️ יום קיץ</span>
+                            <span class="text-[12px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">הנץ 05:30 ◄ שקיעה 19:30</span>
+                        </div>
+                        <div class="text-[13px] font-semibold flex items-center justify-between">
+                            <span>1. אורך היום בשעות:</span>
+                            <span><span class="fill-box w-14"><span class="ans">14</span></span> שעות</span>
+                        </div>
+                        <div class="text-[13px] font-semibold flex items-center justify-between">
+                            <span>2. אורך היום בדקות (× 60):</span>
+                            <span><span class="fill-box w-16"><span class="ans">840</span></span> דקות</span>
+                        </div>
+                        <div class="bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-[13.5px] font-extrabold text-amber-950 flex items-center justify-between mt-0.5">
+                            <span>שעה זמנית אחת (÷ 12):</span>
+                            <span><span class="fill-box w-14"><span class="ans">70</span></span> דק'</span>
+                        </div>
+                    </div>
+
+                    <!-- כרטיס יום חורף -->
+                    <div class="clean-card border-sky-300 bg-sky-50/30 flex flex-col gap-2">
+                        <div class="flex items-center justify-between border-b border-sky-200 pb-1.5">
+                            <span class="font-extrabold text-[14px] text-sky-950">🌧️ יום חורף</span>
+                            <span class="text-[12px] font-bold text-sky-900 bg-sky-100 px-2.5 py-0.5 rounded-full">הנץ 06:30 ◄ שקיעה 16:30</span>
+                        </div>
+                        <div class="text-[13px] font-semibold flex items-center justify-between">
+                            <span>1. אורך היום בשעות:</span>
+                            <span><span class="fill-box w-14"><span class="ans">10</span></span> שעות</span>
+                        </div>
+                        <div class="text-[13px] font-semibold flex items-center justify-between">
+                            <span>2. אורך היום בדקות (× 60):</span>
+                            <span><span class="fill-box w-16"><span class="ans">600</span></span> דקות</span>
+                        </div>
+                        <div class="bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-[13.5px] font-extrabold text-sky-950 flex items-center justify-between mt-0.5">
+                            <span>שעה זמנית אחת (÷ 12):</span>
+                            <span><span class="fill-box w-14"><span class="ans">50</span></span> דק'</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק 4: טבלה אופקית מרווחת עם שלב שעות ודקות ================= -->
+            <section>
+                <div class="part-heading">
+                    <h2 class="text-[15.5px] font-extrabold text-slate-900 m-0">משימה 2 • מוצאים את שעת סוף התפילה בשעון</h2>
+                    <span class="text-[11.5px] font-semibold text-slate-500">השורה הראשונה פתורה כדוגמה!</span>
+                </div>
+
+                <!-- סרגל עזר ידידותי להמרת דקות לשעות -->
+                <div class="bg-slate-100 border border-slate-300 rounded-lg px-3 py-1.5 mb-2 text-[11.5px] flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-slate-800 shrink-0">טיפ לשלב 2 (כפולות של 60):</span>
+                    <div class="flex items-center gap-2 font-bold text-slate-700 flex-wrap justify-end">
+                        <span>60 = 1 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>120 = 2 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>180 = 3 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>240 = 4 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>300 = 5 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>360 = 6 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>420 = 7 שע'</span>
+                        <span class="text-slate-300">|</span>
+                        <span>480 = 8 שע'</span>
+                    </div>
+                </div>
+
+                <!-- טבלה רחבה: כל שלב בעמודה נפרדת עם מרחב כתיבה אמיתי -->
+                <table class="calc-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">עונה והתפילה (כמה שעות זמניות)</th>
+                            <th style="width: 21%;">שלב 1: סה"כ דקות<br><span class="text-[10.5px] font-normal text-slate-600">(מס' שעות × דקות לשעה)</span></th>
+                            <th style="width: 24%;">שלב 2: בשעות ודקות<br><span class="text-[10.5px] font-normal text-slate-600">(היעזרו בכפולות של 60)</span></th>
+                            <th style="width: 20%;">שלב 3: שעה בשעון<br><span class="text-[10.5px] font-normal text-slate-600">(מוסיפים להנץ החמה)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- שורה 1: דוגמה פתורה מלאה וברורה -->
+                        <tr class="bg-amber-50/70">
+                            <td class="text-right">
+                                <div class="font-extrabold text-amber-950">☀️ קיץ • שחרית לר' יהודה (4 שע')</div>
+                                <div class="text-[11px] text-amber-900 font-semibold">דוגמה פתורה • הנץ 05:30 • שעה = 70 דק'</div>
+                            </td>
+                            <td>
+                                <div class="font-extrabold text-slate-900">280 דק'</div>
+                                <div class="text-[10.5px] text-slate-500" dir="ltr">(70 × 4)</div>
+                            </td>
+                            <td>
+                                <div class="font-extrabold text-slate-900">4 שע' ו-40 דק'</div>
+                                <div class="text-[10.5px] text-slate-500" dir="ltr">(240 + 40)</div>
+                            </td>
+                            <td>
+                                <div class="font-extrabold text-[14px] text-blue-900">10:10</div>
+                                <div class="text-[10.5px] text-slate-500" dir="ltr">(05:30 + 4:40)</div>
+                            </td>
+                        </tr>
+
+                        <!-- שורה 2: חורף שחרית ר' יהודה -->
+                        <tr>
+                            <td class="text-right">
+                                <div class="font-bold text-slate-900">🌧️ חורף • שחרית לר' יהודה (4 שע')</div>
+                                <div class="text-[11px] text-slate-500">הנץ 06:30 • שעה = 50 דק'</div>
+                            </td>
+                            <td><span class="fill-box w-20"><span class="ans">200</span></span> דק'</td>
+                            <td><span class="fill-box w-9"><span class="ans">3</span></span> שע' ו-<span class="fill-box w-10"><span class="ans">20</span></span> דק'</td>
+                            <td><span class="fill-box w-20 font-bold"><span class="ans">09:50</span></span></td>
+                        </tr>
+
+                        <!-- שורה 3: קיץ חצות / שחרית ת"ק -->
+                        <tr>
+                            <td class="text-right">
+                                <div class="font-bold text-slate-900">☀️ קיץ • חצות / שחרית לת"ק (6 שע')</div>
+                                <div class="text-[11px] text-slate-500">הנץ 05:30 • שעה = 70 דק'</div>
+                            </td>
+                            <td><span class="fill-box w-20"><span class="ans">420</span></span> דק'</td>
+                            <td><span class="fill-box w-9"><span class="ans">7</span></span> שע' ו-<span class="fill-box w-10"><span class="ans">0</span></span> דק'</td>
+                            <td><span class="fill-box w-20 font-bold"><span class="ans">12:30</span></span></td>
+                        </tr>
+
+                        <!-- שורה 4: חורף חצות / שחרית ת"ק -->
+                        <tr>
+                            <td class="text-right">
+                                <div class="font-bold text-slate-900">🌧️ חורף • חצות / שחרית לת"ק (6 שע')</div>
+                                <div class="text-[11px] text-slate-500">הנץ 06:30 • שעה = 50 דק'</div>
+                            </td>
+                            <td><span class="fill-box w-20"><span class="ans">300</span></span> דק'</td>
+                            <td><span class="fill-box w-9"><span class="ans">5</span></span> שע' ו-<span class="fill-box w-10"><span class="ans">0</span></span> דק'</td>
+                            <td><span class="fill-box w-20 font-bold"><span class="ans">11:30</span></span></td>
+                        </tr>
+
+                        <!-- שורה 5: קיץ מוספין ר' יהודה -->
+                        <tr>
+                            <td class="text-right">
+                                <div class="font-bold text-slate-900">☀️ קיץ • מוספין לר' יהודה (7 שע')</div>
+                                <div class="text-[11px] text-slate-500">הנץ 05:30 • שעה = 70 דק'</div>
+                            </td>
+                            <td><span class="fill-box w-20"><span class="ans">490</span></span> דק'</td>
+                            <td><span class="fill-box w-9"><span class="ans">8</span></span> שע' ו-<span class="fill-box w-10"><span class="ans">10</span></span> דק'</td>
+                            <td><span class="fill-box w-20 font-bold"><span class="ans">13:40</span></span></td>
+                        </tr>
+
+                        <!-- שורה 6: חורף מוספין ר' יהודה -->
+                        <tr>
+                            <td class="text-right">
+                                <div class="font-bold text-slate-900">🌧️ חורף • מוספין לר' יהודה (7 שע')</div>
+                                <div class="text-[11px] text-slate-500">הנץ 06:30 • שעה = 50 דק'</div>
+                            </td>
+                            <td><span class="fill-box w-20"><span class="ans">350</span></span> דק'</td>
+                            <td><span class="fill-box w-9"><span class="ans">5</span></span> שע' ו-<span class="fill-box w-10"><span class="ans">50</span></span> דק'</td>
+                            <td><span class="fill-box w-20 font-bold"><span class="ans">12:20</span></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ================= חלק 5: מקרה אמיתי מהחיים ================= -->
+            <section class="flex flex-col">
+                <div class="part-heading">
+                    <h2 class="text-[15.5px] font-extrabold text-slate-900 m-0">משימה 3 • בודקים בחיים האמיתיים</h2>
+                </div>
+
+                <div class="clean-card bg-slate-50/60 flex flex-col gap-3 py-3 px-4">
+                    <p class="text-[13px] leading-snug m-0">
+                        <strong>המקרה של דניאל:</strong> בבוקר חורף (לפי הנתונים בטבלה למעלה), דניאל התעורר מאוחר והתחיל להתפלל שחרית בדיוק בשעה <strong>10:00</strong>.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-6 py-0.5 text-[13px] font-bold text-slate-900">
+                        <div>
+                            הספיק לפי רבי יהודה?
+                            <span class="choice-btn">כן</span>
+                            <span class="choice-btn ans-pick">לא</span>
+                        </div>
+                        <div>
+                            הספיק לפי תנא קמא (חכמים)?
+                            <span class="choice-btn ans-pick">כן</span>
+                            <span class="choice-btn">לא</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-0.5">
+                        <div class="text-[12.5px] font-bold text-slate-800 mb-1">הסבירו בקצרה לפי התוצאות שקיבלתם בטבלה:</div>
+                        <div class="writing-lines">
+                            <div class="write-line"></div>
+                            <div class="write-line"></div>
+                            <div class="write-line"></div>
+                            <div class="ans-overlay">ביום חורף 4 שעות זמניות (רבי יהודה) מסתיימות ב-09:50 ולכן דניאל איחר ב-10 דקות; אך לפי תנא קמא (חצות) מותר להתפלל עד 11:30 ולכן הוא הספיק.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="text-center text-[11px] font-bold text-slate-400 mt-auto">עמוד 2 מתוך 2</div>
+        </div>
+
+    </div>
+
+    <!-- כפתורי שליטה למורה (מוסתרים בהדפסה) -->
+    <div class="floating-controls no-print">
+        <button onclick="window.print()" class="bg-slate-900 text-white px-5 py-2.5 rounded-full shadow-lg hover:bg-black transition font-bold text-[14px] flex items-center gap-2 border-2 border-white cursor-pointer">
+            <span>🖨️</span> הדפס דף עבודה
+        </button>
+        <button id="toggleAnswersBtn" onclick="toggleAnswers()" class="bg-blue-700 text-white px-5 py-2.5 rounded-full shadow-lg hover:bg-blue-800 transition font-bold text-[14px] flex items-center gap-2 border-2 border-white cursor-pointer">
+            <span>👁️</span> הצג תשובון למורה
+        </button>
+    </div>
+
+    <script>
+        /**
+         * מחליף בין תצוגת דף עבודה נקי לתלמיד לבין תשובון מלא למורה
+         */
+        function toggleAnswers() {
+            try {
+                const body = document.body;
+                const btn = document.getElementById('toggleAnswersBtn');
+                const isShowing = body.classList.toggle('show-answers');
+                if (btn) {
+                    btn.innerHTML = isShowing
+                        ? '<span>🙈</span> הסתר תשובון (מצב תלמיד)'
+                        : '<span>👁️</span> הצג תשובון למורה';
+                    btn.classList.toggle('bg-blue-700', !isShowing);
+                    btn.classList.toggle('hover:bg-blue-800', !isShowing);
+                    btn.classList.toggle('bg-red-700', isShowing);
+                    btn.classList.toggle('hover:bg-red-800', isShowing);
+                }
+            } catch (error) {
+                console.error('שגיאה בהחלפת תצוגת התשובון:', error);
+            }
+        }
+    </script>
+
+</body>
+</html>
