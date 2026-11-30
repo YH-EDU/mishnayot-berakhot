@@ -125,9 +125,47 @@
       pointer-events: none;
     }
     .page iframe.aid-pdf-frame {
-      height: calc(100vh - var(--dock-h) - 28px);
+      height: calc(100dvh - var(--dock-h) - 54px);
       border: 0;
       pointer-events: auto;
+    }
+    body.is-fs .page iframe.aid-pdf-frame {
+      height: calc(100dvh - 46px);
+    }
+    /* HTML worksheets scroll inside the frame; the clip matches the visible page so the
+       notebook itself does not grow a second scrollbar. Annotation sheets sit on the pages. */
+    .aid-html-clip {
+      position: relative;
+      width: min(936px, 94vw);
+      height: calc(100dvh - var(--dock-h) - 54px);
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: 0 18px 50px rgba(40, 24, 8, 0.22);
+    }
+    body.is-fs .aid-html-clip {
+      height: calc(100dvh - 46px);
+    }
+    .aid-html-clip iframe.aid-pdf-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      box-shadow: none;
+    }
+    .aid-html-sheet {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aid-html-meter {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .dock {
@@ -673,6 +711,7 @@
     }
     .aid-show-stage:has(.lomda-frame) {
       padding: 0;
+      overflow: hidden;
       align-items: stretch;
       justify-content: stretch;
     }
@@ -680,7 +719,7 @@
       width: 100%;
       height: 100%;
       border: 0;
-      background: #e9dfcd;
+      background: #f4f1ea;
       display: block;
     }
     .role-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
@@ -1856,14 +1895,21 @@
         }
         if (!isCoarsePointer()) {
           var printed = false;
+          var armed = false;
           var goPrint = function () {
             if (printed) return;
             printed = true;
             try { htmlWin.focus(); } catch (e) {}
             try { htmlWin.print(); } catch (e) {}
           };
-          try { htmlWin.addEventListener("load", goPrint); } catch (e) {}
-          setTimeout(goPrint, 1200);
+          // Tailwind and web fonts finish after the load event; wait so the print is styled.
+          var arm = function () {
+            if (armed) return;
+            armed = true;
+            setTimeout(goPrint, 800);
+          };
+          try { htmlWin.addEventListener("load", arm); } catch (e) {}
+          setTimeout(arm, 2500);
         }
         return;
       }
@@ -1925,6 +1971,78 @@
       pageEl.innerHTML = '<iframe class="aid-pdf-frame" title="דף עבודה" src="' + String(row.file).replace(/"/g, "") + '#navpanes=0"></iframe>';
     }
     // Every worksheet is its own annotation surface: opening or leaving it starts clean.
+    // HTML worksheets (A4 .page-container sheets) keep scrolling inside the iframe, and the
+    // writing/drawing layers follow each page so they stay put when the sheet scrolls.
+    function mountHtmlWorksheetNotes(frame, noteKey) {
+      var notes = window.PageNotes;
+      function fail() {
+        if (notes) notes.mount(noteKey, []);
+      }
+      var doc;
+      try { doc = frame.contentDocument; } catch (e) { doc = null; }
+      if (!doc || !doc.body) { fail(); return; }
+      var pages = doc.querySelectorAll(".page-container");
+      if (!pages.length) { fail(); return; }
+      var clip = frame.parentNode;
+      if (!clip) { fail(); return; }
+      var hosts = [];
+      Array.prototype.forEach.call(pages, function (page) {
+        var host = document.createElement("div");
+        host.className = "note-sheet aid-html-sheet";
+        var meter = document.createElement("canvas");
+        meter.className = "aid-html-meter";
+        meter.setAttribute("aria-hidden", "true");
+        host.appendChild(meter);
+        clip.appendChild(host);
+        hosts.push({ host: host, media: meter, page: page });
+      });
+      function place() {
+        hosts.forEach(function (item) {
+          var r = item.page.getBoundingClientRect();
+          item.host.style.top = r.top + "px";
+          item.host.style.left = r.left + "px";
+          item.host.style.width = Math.max(1, r.width) + "px";
+          item.host.style.height = Math.max(1, r.height) + "px";
+        });
+      }
+      function measure() {
+        hosts.forEach(function (item) {
+          var r = item.page.getBoundingClientRect();
+          item.media.width = Math.max(1, Math.round(r.width));
+          item.media.height = Math.max(1, Math.round(r.height));
+        });
+        place();
+      }
+      var scheduled = false;
+      function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(function () {
+          scheduled = false;
+          if (!frame.isConnected) return;
+          place();
+        });
+      }
+      var win = frame.contentWindow;
+      if (win) win.addEventListener("scroll", schedule, { passive: true });
+      hosts.forEach(function (item) {
+        item.host.addEventListener("wheel", function (e) {
+          if (!frame.contentWindow) return;
+          frame.contentWindow.scrollBy(e.deltaX, e.deltaY);
+          e.preventDefault();
+          e.stopPropagation();
+        }, { passive: false });
+      });
+      measure();
+      if (notes) notes.mount(noteKey, hosts.map(function (item) {
+        return { host: item.host, media: item.media };
+      }));
+      if (window.ResizeObserver) {
+        var obs = new ResizeObserver(schedule);
+        if (doc.body) obs.observe(doc.body);
+        Array.prototype.forEach.call(pages, function (page) { obs.observe(page); });
+      }
+    }
     function showAidPages(row) {
       viewingAid = row;
       document.body.classList.add("is-aid");
@@ -1956,8 +2074,29 @@
         }
       } else if (isHtmlAid(row) && row.file && !(row.pages && row.pages.length)) {
         var htmlTitle = String(row.name || "דף עבודה").replace(/"/g, "");
-        pageEl.innerHTML = '<iframe class="aid-pdf-frame" title="' + htmlTitle + '" src="' + String(row.file).replace(/"/g, "") + '"></iframe>';
-        if (notes) notes.mount(noteKey, []);
+        var clip = document.createElement("div");
+        clip.className = "aid-html-clip";
+        var frame = document.createElement("iframe");
+        frame.className = "aid-pdf-frame";
+        frame.title = htmlTitle;
+        frame.src = String(row.file);
+        clip.appendChild(frame);
+        pageEl.innerHTML = "";
+        pageEl.appendChild(clip);
+        if (notes) notes.mount(noteKey, [], { pending: true });
+        frame.addEventListener("load", function () {
+          var doc;
+          try { doc = frame.contentDocument; } catch (e) { doc = null; }
+          var ready = (doc && doc.fonts && doc.fonts.ready) ? doc.fonts.ready : Promise.resolve();
+          Promise.resolve(ready).then(function () {
+            setTimeout(function () {
+              if (viewingAid !== row || !frame.isConnected) return;
+              mountHtmlWorksheetNotes(frame, noteKey);
+            }, 250);
+          }).catch(function () {
+            if (viewingAid === row && frame.isConnected) mountHtmlWorksheetNotes(frame, noteKey);
+          });
+        });
       } else {
         pageEl.innerHTML = (row.pages && row.pages.length ? row.pages : [row.file]).filter(Boolean).map(function (src) {
           return '<img alt="" src="' + src + '" />';
@@ -2109,6 +2248,8 @@
           var frame = document.createElement("iframe");
           frame.className = "lomda-frame";
           frame.title = row.name || "לומדה";
+          frame.setAttribute("allow", "fullscreen");
+          frame.allowFullscreen = true;
           frame.src = src;
           stage.appendChild(frame);
           document.getElementById("aidsOverlay").classList.remove("is-open");

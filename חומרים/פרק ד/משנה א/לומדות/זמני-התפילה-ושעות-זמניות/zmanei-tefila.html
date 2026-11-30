@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>זמני התפילה ושעות זמניות · משנה ברכות ד, א</title>
+<style>:root{
+  --bg:#f4f1ea; --ink:#0f1b33; --muted:#4a5470; --card:#fff; --line:#d9d3c4;
+  --hach:#1d4ed8; --hach-l:#c7d7fb; --ry:#c2410c; --ry-l:#fbd5bf;
+  --gd:#7c3aed; --kt:#5b21b6; --plag:#db2777; --night:#0b1530; --ok:#15803d;
+  --mikdash:#b45309; --avot:#0f766e; --life:#64748b;
+  --sh:0 12px 34px rgba(15,27,51,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:"Segoe UI","Heebo","Assistant","Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;font-size:clamp(14px,1.08vw,22px)}
+button{font:inherit;cursor:pointer}
+.q,.serif{font-family:"David","Frank Ruehl CLM","Noto Serif Hebrew","Times New Roman",serif}
+#app{height:100%;min-height:0;display:grid;grid-template-rows:auto auto 1fr;}
+/* header */
+.top{display:flex;align-items:center;gap:.7em;padding:.5em 1.1em .35em;background:#fff;border-bottom:2px solid var(--line)}
+.ttl h1{margin:0;font-size:1.5em;white-space:nowrap;font-weight:800;line-height:1.1}
+.ttl .src{color:var(--muted);font-size:.8em;font-weight:600}
+.spacer{flex:1}
+.datebox{display:flex;align-items:center;gap:.35em;background:#f6f3ec;border:2px solid var(--line);border-radius:16px;padding:.25em .45em}
+.datebox input{font:inherit;font-weight:800;font-size:1.1em;border:0;background:transparent;color:var(--ink);direction:ltr;padding:.1em .2em}
+.datebox .heb{font-weight:700;color:var(--muted);font-size:.95em;padding:0 .4em;white-space:nowrap}
+.ibtn{border:0;background:#fff;border-radius:10px;padding:.25em .6em;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ibtn.pri{background:var(--ink);color:#fff}
+.facts{display:flex;gap:.45em}
+.fact{background:#f6f3ec;border-radius:14px;padding:.2em .7em;text-align:center;border:2px solid var(--line)}
+.fact b{display:block;font-size:1.35em;direction:ltr;line-height:1.15}
+.fact span{font-size:.78em;color:var(--muted);font-weight:700}
+.fact.z{background:#fff7e6;border-color:#f3c46b}
+/* mishnah strip + bar */
+.bar{display:flex;align-items:center;gap:.8em;padding:.4em 1.1em;background:#fbf9f4;border-bottom:1px solid var(--line)}
+.tabs{display:flex;background:#e9e4d8;border-radius:999px;padding:4px;gap:4px}
+.tab{border:0;background:transparent;border-radius:999px;padding:.3em 1.1em;font-weight:800;font-size:1.08em;color:var(--muted)}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tab[data-tab=hach].on{color:var(--hach)} .tab[data-tab=ry].on{color:var(--ry)}
+.plagbtn{border:0;border-radius:999px;padding:.38em 1.1em;font-weight:800;font-size:1.05em;background:var(--plag);color:#fff;box-shadow:0 4px 12px rgba(219,39,119,.35)}
+.mishna{flex:1;font-size:1.2em;line-height:1.35;color:#1f2a44}
+.mishna .lbl{font-family:"Segoe UI",Arial,sans-serif;font-weight:800;font-size:.75em;color:#fff;background:var(--ink);border-radius:8px;padding:.1em .5em;margin-inline-end:.5em;vertical-align:middle}
+.mishna .h{color:var(--hach);font-weight:700} .mishna .r{color:var(--ry);font-weight:700}
+/* stage */
+main{position:relative;min-height:0;overflow:hidden}
+#tl{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#tl text{font-family:"Segoe UI","Heebo",Arial,sans-serif}
+.hcol{cursor:pointer}
+.hcol .hv{fill:transparent;transition:fill .15s}
+.hcol:hover .hv{fill:rgba(250,204,21,.13)}
+.hcol.sel .hv{fill:rgba(250,204,21,.24)}
+.hcol:focus{outline:none} .hcol:focus-visible .hv{fill:rgba(37,99,235,.15)}
+.mk{cursor:pointer}
+.mk:hover rect.pill{filter:brightness(1.08)}
+.band{pointer-events:none}
+.hint-tap{fill:var(--muted)}
+/* info panel */
+.info{position:fixed;top:0;bottom:0;left:0;width:min(46vw,820px);background:#fff;box-shadow:8px 0 40px rgba(0,0,0,.25);z-index:30;
+  transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;border-right:6px solid #facc15}
+.info.on{transform:none}
+.info .ih{padding:.8em 1.2em .6em;background:linear-gradient(180deg,#fff8dc,#fff);border-bottom:1px solid var(--line);position:relative}
+.info .kick{font-weight:800;color:var(--muted);font-size:.95em}
+.info h2{margin:.05em 0;font-size:2.1em;line-height:1.1}
+.info .tag{font-size:1.15em;font-weight:700;color:#7c2d12}
+.info .clock{direction:ltr;display:inline-block;font-size:1.6em;font-weight:800;background:var(--ink);color:#fff;border-radius:12px;padding:.05em .55em;margin-top:.25em}
+.info .len{color:var(--muted);font-weight:700;margin-inline-start:.6em}
+.info .ib{flex:1;overflow:auto;padding:.6em 1.2em 1em}
+.item{border-radius:16px;background:#faf8f3;border:1px solid #ece6d8;padding:.6em .9em;margin:.55em 0;border-inline-start:8px solid var(--muted)}
+.item h3{margin:0 0 .15em;font-size:1.25em}
+.item p{margin:.1em 0 .3em;font-size:1.08em;line-height:1.45}
+.item .q{font-size:1.4em;line-height:1.5;color:#1c1917;background:#fff;border-radius:10px;padding:.3em .6em;border:1px dashed #d6cfbf}
+.item .s{font-size:.9em;color:var(--muted);font-weight:700;margin-top:.25em}
+.item .chip{display:inline-block;font-size:.72em;font-weight:800;color:#fff;border-radius:999px;padding:.05em .6em;margin-inline-end:.4em;vertical-align:middle}
+.item.hach{border-inline-start-color:var(--hach)} .item.hach .chip{background:var(--hach)}
+.item.ry{border-inline-start-color:var(--ry)} .item.ry .chip{background:var(--ry)}
+.item.both{border-inline-start-color:#334155} .item.both .chip{background:#334155}
+.item.mikdash{border-inline-start-color:var(--mikdash)} .item.mikdash .chip{background:var(--mikdash)}
+.item.avot{border-inline-start-color:var(--avot)} .item.avot .chip{background:var(--avot)}
+.item.life{border-inline-start-color:var(--life)} .item.life .chip{background:var(--life)}
+.item.plag{border-inline-start-color:var(--plag)} .item.plag .chip{background:var(--plag)}
+.info .if{display:flex;gap:.6em;padding:.6em 1.2em;border-top:1px solid var(--line);background:#fbf9f4}
+.info .if button{flex:1;border:0;border-radius:12px;padding:.5em;font-weight:800;font-size:1.05em;background:#e9e4d8}
+.xbtn{position:absolute;top:.5em;left:.6em;border:0;background:#0f1b33;color:#fff;border-radius:50%;width:2em;height:2em;font-size:1.15em;font-weight:800;line-height:1}
+.goplag{border:0;background:var(--plag);color:#fff;border-radius:999px;padding:.3em .9em;font-weight:800;margin-top:.3em}
+/* plag overlay */
+.plagov{position:absolute;inset:0;padding-right:4.2em !important;background:#fffdf8;z-index:20;display:none;flex-direction:column;padding:1em 2em 1em}
+.plagov.on{display:flex}
+.pv-h{display:flex;align-items:center;gap:1em}
+.pv-h h2{margin:0;font-size:1.9em;color:var(--plag)}
+.pv-steps{display:flex;gap:.35em}
+.pv-dot{width:2.1em;height:2.1em;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:800}
+.pv-dot.on{background:var(--plag);color:#fff;border-color:var(--plag)}
+.pv-dot.done{background:#fde2ef;border-color:#f9a8d4}
+.pv-track{position:relative;margin:1.2em 2.5% 0;height:42%;min-height:220px}
+.pv-axis{position:absolute;left:0;right:0;bottom:0;height:3.2em;border-top:3px solid var(--ink)}
+.pv-tick{white-space:nowrap;position:absolute;bottom:0;transform:translateX(50%);text-align:center;font-weight:800;font-size:1.15em;line-height:1.1}
+.pv-tick small{display:block;font-size:.72em;color:var(--muted);direction:ltr}
+.pv-tick::before{content:"";position:absolute;top:-.55em;left:50%;width:3px;height:.7em;background:var(--ink)}
+.pv-bar{position:absolute;height:2.6em;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.15em;
+  transform-origin:right center;transition:transform .7s ease,opacity .5s ease;white-space:nowrap;overflow:hidden}
+.pv-bar.hide{transform:scaleX(0);opacity:0}
+.pv-line{position:absolute;top:0;bottom:3.2em;width:0;border-left:4px dashed var(--ink);transition:opacity .5s ease}
+.pv-line.hide{opacity:0}
+.pv-line .lb{position:absolute;top:-.2em;transform:translateX(-50%);white-space:nowrap;font-weight:800;padding:.1em .5em;border-radius:8px;color:#fff;font-size:1.05em}
+.pv-x{position:absolute;font-size:2.6em;font-weight:900;color:#dc2626;transform:translate(50%,-10%);transition:opacity .4s}
+.pv-x.hide{opacity:0}
+.pv-text{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:1.2em;margin-top:1em;min-height:0}
+.pv-exp{font-size:1.6em;line-height:1.45;overflow:auto}
+.pv-exp b{color:var(--plag)}
+.pv-src{overflow:auto}
+.pv-src .item .q{font-size:1.3em}
+.pv-nav{display:flex;gap:.6em;justify-content:flex-start;margin-top:.5em}
+.pv-nav button{border:0;border-radius:12px;padding:.45em 1.4em;font-weight:800;font-size:1.1em;background:#e9e4d8}
+.pv-nav button.pri{background:var(--plag);color:#fff}
+/* calc fab + panel */
+.fab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:25;border:0;border-radius:18px 0 0 18px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;gap:.5em;
+  padding:.9em .45em;font-weight:800;font-size:1.05em;box-shadow:-6px 8px 24px rgba(15,27,51,.35)}
+.fab span{writing-mode:vertical-rl;letter-spacing:.03em}
+.fab:hover{background:#1e3a8a}
+.fab svg{width:1.8em;height:1.8em}
+.fab.hide{display:none}
+.calcp{position:fixed;top:0;bottom:0;right:0;width:min(30vw,470px);min-width:360px;background:#fff;z-index:28;box-shadow:-8px 0 36px rgba(0,0,0,.25);
+  transform:translateX(105%);transition:transform .28s ease,all .28s ease;display:flex;flex-direction:column;border-left:6px solid var(--ink)}
+.calcp.on{transform:none}
+.calcp.big{top:5vh;bottom:5vh;right:6vw;width:88vw;max-width:none;border-radius:24px;border-left:0;z-index:40}
+.scrim{position:fixed;inset:0;background:rgba(10,15,30,.55);z-index:39;display:none}
+.scrim.on{display:block}
+.cp-h{display:flex;align-items:center;gap:.5em;padding:.55em .9em;border-bottom:1px solid var(--line);background:#f6f3ec}
+.calcp.big .cp-h{border-radius:24px 24px 0 0}
+.cp-h h2{margin:0;font-size:1.25em;flex:1}
+.cp-h button{border:0;background:#fff;border-radius:10px;padding:.25em .7em;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cp-b{flex:1;overflow:auto;padding:.6em .9em;display:grid;grid-template-columns:1fr;gap:.6em;align-content:start}
+.calcp.big .cp-b{grid-template-columns:minmax(380px,0.9fr) 1.1fr;gap:1.4em;padding:1.1em 1.6em;font-size:1.25em}
+.calcp.big .cp-right{grid-row:1/span 3;grid-column:2}
+.ex{background:#fff7e6;border:2px solid #f3c46b;border-radius:14px;padding:.45em .6em}
+.ex .row{display:flex;gap:.6em;align-items:end;flex-wrap:wrap}
+.ex label{display:block;font-size:.8em;font-weight:700;color:var(--muted)}
+.ex input{font:inherit;font-weight:800;font-size:1.3em;width:4.2em;text-align:center;direction:ltr;border:2px solid var(--line);border-radius:10px;padding:.05em .2em}
+.ex .daylen{font-weight:800;margin-top:.3em;font-size:1.05em}
+.ex .daylen b{color:var(--ink);background:#fde68a;border-radius:6px;padding:0 .3em}
+.ex .copy{border:0;background:#fff;border-radius:10px;padding:.3em .6em;font-weight:700;font-size:.85em;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.err{color:#b91c1c;font-weight:700;display:none;font-size:.9em} .err.on{display:block}
+.calc{background:#1a1f2e;border-radius:18px;padding:.6em;outline:none}
+.calc:focus-visible{box-shadow:0 0 0 4px #93c5fd}
+.disp{background:#d9f2df;border-radius:10px;padding:.2em .5em;text-align:right;direction:ltr;font-family:Consolas,"Courier New",monospace;margin-bottom:.5em}
+.disp .e{font-size:.85em;color:#365145;min-height:1.2em}
+.disp .v{font-size:2.2em;font-weight:800;color:#0b2416;line-height:1.1;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;direction:ltr}
+.k{border:0;border-radius:12px;background:#2a3144;color:#fff;font-size:1.45em;font-weight:800;padding:.32em 0;box-shadow:0 3px 0 #0b0f19}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0f19}
+.k.op{background:#f59e0b;color:#1a1f2e} .k.eq{background:#16a34a} .k.cl{background:#b91c1c} .k.bk{background:#475569}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.4em}
+.step{border:2px solid var(--line);border-radius:14px;padding:.4em .6em;background:#fff;opacity:.6}
+.step.active{opacity:1;border-color:#f59e0b;background:#fffbeb}
+.step.done{opacity:1;border-color:#86efac;background:#f0fdf4}
+.step .sh{font-weight:800;display:flex;gap:.4em;align-items:center}
+.badge{width:1.6em;height:1.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-size:.9em;flex:none}
+.step.done .badge{background:var(--ok)}
+.step .sb{font-size:.95em;margin-top:.15em}
+.step .why{display:none;color:#166534;font-weight:700;font-size:.92em;margin-top:.2em}
+.fb{min-height:1.4em;font-weight:800;color:#b45309}
+.fb.ok{color:var(--ok)}
+.cbtns{display:flex;gap:.5em}
+.cbtns button{border:0;border-radius:999px;padding:.35em 1em;font-weight:800;background:#e9e4d8}
+.res{display:none;border-radius:16px;background:linear-gradient(135deg,#ecfdf5,#fff);border:2px solid #86efac;padding:.6em .8em}
+.res.on{display:block}
+.res .rv{font-size:1.7em;font-weight:900;color:#065f46}
+.res .rs{color:var(--muted);font-weight:600;font-size:.92em}
+.cmp{display:grid;grid-template-columns:5.5em 1fr 3.6em;gap:.4em;align-items:center;font-weight:700;font-size:.9em;margin-top:.25em}
+.track{height:1em;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .8s ease}
+.fill.z{background:#f59e0b} .fill.r{background:#64748b}
+@media (max-height:800px){ body{font-size:clamp(13px,1.02vw,18px)} .top{padding:.35em 1em .25em} .bar{padding:.3em 1em} }
+
+.mpanel{display:flex;gap:.55em;padding:.45em 1.1em .5em;padding-right:calc(1.1em + 3.4em);background:#0f1b33;align-items:stretch}
+.mcard{flex:1 1 auto;background:#fffdf6;border-radius:14px;padding:.25em .75em .35em;position:relative;min-width:0}
+.mcard.ar{flex:0 1 auto}
+.mcard .mk2{font-family:"Segoe UI",Arial,sans-serif;font-size:.8em;font-weight:800;color:#64748b;letter-spacing:.02em}
+.mcard .src2{position:absolute;top:.3em;left:.6em;font-size:.72em;font-weight:700;color:#94a3b8}
+.mline{font-family:"David","Frank Ruehl CLM","Noto Serif Hebrew","Times New Roman",serif;font-weight:700;color:#0b1220;font-size:clamp(18px,1.95vw,42px);line-height:1.28}
+.ph{border-radius:8px;padding:0 .18em;cursor:pointer;border-bottom:3px solid currentColor;transition:background .15s}
+.ph.hach{color:#1d4ed8;background:#e0e9ff} .ph.ry{color:#c2410c;background:#ffe8da} .ph.both{color:#4c1d95;background:#ede4ff}
+.ph:hover{filter:brightness(.95)} .ph.on{background:#fde047;color:#0b1220}
+.hlband{pointer-events:none;animation:hlp 1.2s ease-in-out infinite alternate}
+@keyframes hlp{from{opacity:.35}to{opacity:.85}}
+@media (max-height:800px){ .mpanel{padding-top:.3em;padding-bottom:.35em} }
+.ttl .src{white-space:nowrap}
+#fsBtn{font-size:1.2em;padding:.1em .45em}
+.top .tab,.top .plagbtn,.fact span,.fact b,.datebox,.heb{white-space:nowrap}
+.top .tabs,.top .plagbtn,.facts,.datebox{flex:none}
+.top .tab{padding:.3em .85em}
+@media (max-width:1400px){ .datebox .heb{display:none} .top{gap:.5em} }
+#app{grid-template-columns:minmax(0,1fr)}
+.top{font-size:.88em;min-width:0}
+.ttl{min-width:0;overflow:hidden}
+.ph{white-space:nowrap;display:inline-block;line-height:1.2}
+.mpanel{display:grid;grid-template-columns:1.25fr 1.35fr .8fr 1.2fr}
+.mcard.ar{flex:none}
+
+.mcard{cursor:pointer;transition:box-shadow .15s,transform .15s;outline:none}
+.mcard:hover{box-shadow:0 0 0 3px #facc15}
+.mcard:focus-visible{box-shadow:0 0 0 4px #93c5fd}
+.mcard.focus{box-shadow:0 0 0 5px #facc15,0 8px 24px rgba(250,204,21,.45);background:#fffbe0}
+.fchip{display:inline-block;font-size:.85em;font-weight:800;color:#fff;background:#64748b;border-radius:999px;padding:0 .55em;margin-inline-start:.35em}
+.mcard.focus .fchip{background:#ca8a04}
+</style></head><body>
+<div id="app">
+  <header class="top">
+    <div class="ttl"><h1>זמני התפילה ושעות זמניות</h1><div class="src">משנה ברכות ד, א · מעלה אדומים</div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="hach" id="tab-hach" role="tab">חכמים</button>
+      <button class="tab" data-tab="ry" id="tab-ry" role="tab">רבי יהודה</button>
+      <button class="tab" data-tab="both" id="tab-both" role="tab">השוואה</button>
+    </div>
+    <button class="plagbtn" id="plagBtn">פלג המנחה ▶</button>
+    <div class="spacer"></div>
+    <div class="datebox" title="לוח שנה: בחרו את היום שבו לומדים">
+      <button class="ibtn" id="prevDay" title="יום קודם" aria-label="יום קודם">›</button>
+      <input type="date" id="date" aria-label="תאריך">
+      <button class="ibtn" id="nextDay" title="יום הבא" aria-label="יום הבא">‹</button>
+      <button class="ibtn pri" id="todayBtn">היום</button>
+      <span class="heb" id="hebDate"></span>
+    </div>
+    <div class="facts">
+      <div class="fact"><b id="fRise">--:--</b><span>הנץ החמה</span></div>
+      <div class="fact"><b id="fSet">--:--</b><span>שקיעה</span></div>
+      <div class="fact z"><b id="fHour">--</b><span>שעה זמנית</span></div>
+    </div>
+    <button class="ibtn" id="fsBtn" title="מסך מלא">⛶</button>
+  </header>
+  <section class="mpanel" id="mpanel" aria-label="המשנה"></section>
+  <main id="stage">
+    <svg id="tl" aria-label="ציר זמני התפילה"></svg>
+    <section class="plagov" id="plag" aria-label="הסבר פלג המנחה">
+      <div class="pv-h">
+        <h2>פלג המנחה: חצי של מה?</h2>
+        <div class="pv-steps" id="pvDots"></div>
+        <div class="spacer"></div>
+        <button class="xbtn" style="position:static" id="pvClose" aria-label="סגור">✕</button>
+      </div>
+      <div class="pv-track" id="pvTrack"></div>
+      <div class="pv-text">
+        <div><div class="pv-exp" id="pvExp"></div>
+          <div class="pv-nav"><button id="pvPrev">→ הקודם</button><button class="pri" id="pvNext">הבא ←</button></div></div>
+        <div class="pv-src" id="pvSrc"></div>
+      </div>
+    </section>
+  </main>
+  <aside class="info" id="info" role="dialog" aria-label="מידע על השעה">
+    <div class="ih">
+      <button class="xbtn" id="infoClose" aria-label="סגור">✕</button>
+      <div class="kick" id="iKick"></div>
+      <h2 id="iTitle"></h2>
+      <div class="tag" id="iTag"></div>
+      <div><span class="clock" id="iClock"></span><span class="len" id="iLen"></span></div>
+    </div>
+    <div class="ib" id="iBody"></div>
+    <div class="if"><button id="iPrev">→ שעה קודמת</button><button id="iNext">שעה הבאה ←</button></div>
+  </aside>
+  <button class="fab" id="calcFab" aria-label="פתיחת מחשבון שעה זמנית">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+    <span>מחשבון שעה זמנית</span>
+  </button>
+  <div class="scrim" id="scrim"></div>
+  <aside class="calcp" id="calcP" role="dialog" aria-label="מחשבון שעה זמנית">
+    <div class="cp-h">
+      <h2>🧮 כמה דקות בשעה זמנית?</h2>
+      <button id="cpBig" title="הגדלה">⤢ הגדל</button>
+      <button id="cpClose" title="סגירה">✕</button>
+    </div>
+    <div class="cp-b">
+      <div class="ex">
+        <div class="row">
+          <div><label for="cRise">הנץ (דוגמה)</label><input id="cRise" maxlength="5" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="cSet">שקיעה (דוגמה)</label><input id="cSet" maxlength="5" inputmode="numeric" autocomplete="off"></div>
+          <button class="copy" id="cCopy" title="העתקת השעות של היום שנבחר בלוח השנה">העתק מהיום הנבחר</button>
+        </div>
+        <div class="daylen" id="cDay">אורך היום: —</div>
+        <div class="err" id="cErr">השקיעה צריכה להיות אחרי הנץ (בפורמט 06:20).</div>
+      </div>
+      <div class="calc" id="calc" tabindex="0" dir="ltr" aria-label="מחשבון">
+        <div class="disp"><div class="e" id="cExpr"></div><div class="v" id="cDisp">0</div></div>
+        <div class="keys" id="keys">
+          <button class="k cl" data-k="C">C</button><button class="k bk" data-k="B">←</button><button class="k op" data-k="/">÷</button><button class="k op" data-k="*">×</button>
+          <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k op" data-k="-">−</button>
+          <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k op" data-k="+">+</button>
+          <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k eq" data-k="=" style="grid-row:span 2">=</button>
+          <button class="k" data-k="0" style="grid-column:span 2">0</button><button class="k" data-k=".">.</button>
+        </div>
+      </div>
+      <div class="cp-right">
+        <ol class="steps">
+          <li class="step active" id="st1"><div class="sh"><span class="badge" id="bd1">1</span> הפכו שעות לדקות: שעות × 60</div><div class="sb" id="sb1"></div><div class="why" id="wh1"></div></li>
+          <li class="step" id="st2"><div class="sh"><span class="badge" id="bd2">2</span> הוסיפו את הדקות שנשארו</div><div class="sb" id="sb2"></div><div class="why" id="wh2"></div></li>
+          <li class="step" id="st3"><div class="sh"><span class="badge" id="bd3">3</span> חלקו ל־12 שעות</div><div class="sb" id="sb3"></div><div class="why" id="wh3"></div></li>
+        </ol>
+        <div class="fb" id="fb"></div>
+        <div class="cbtns"><button id="hintBtn">💡 רמז</button><button id="solveBtn">הראה פתרון</button><button id="resetBtn">התחל מחדש</button></div>
+        <div class="res" id="res">
+          <div style="font-weight:800;color:var(--muted)">שעה זמנית אחת =</div>
+          <div class="rv" id="rv">—</div>
+          <div class="rs" id="rs"></div>
+          <div class="cmp"><span>שעה זמנית</span><div class="track"><div class="fill z" id="barZ"></div></div><span id="barZl" dir="ltr"></span></div>
+          <div class="cmp"><span>שעה רגילה</span><div class="track"><div class="fill r" id="barR"></div></div><span dir="ltr">60:00</span></div>
+          <div class="rs" id="rd" style="margin-top:.3em"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>(function(){
+const LAT=31.777,LON=35.298,TZNAME="Asia/Jerusalem",ZENITH=90.833;
+const HOURNAMES=["","ראשונה","שנייה","שלישית","רביעית","חמישית","שישית","שביעית","שמינית","תשיעית","עשירית","אחת־עשרה","שתים־עשרה"];
+const HL=["","א","ב","ג","ד","ה","ו","ז","ח","ט","י","יא","יב"];
+const CHIP={hach:"חכמים",ry:"רבי יהודה",both:"משנה",mikdash:"בית המקדש",avot:"האבות",life:"מה קורה בשעה הזאת",plag:"פלג המנחה"};
+const LIFE_T="הגמרא מתארת מתי אנשים שונים אוכלים את הסעודה הראשונה של היום:";
+const INFO={
+1:{tag:"הנץ החמה, תחילת היום",items:[
+ {c:"both",h:"מתי מתחילים להתפלל שחרית?",t:"המצווה היא להתחיל את תפילת השחר עם הנץ החמה.",q:"תְּפִלַת הַשַּׁחַר מִצְוָתָהּ שֶׁיַּתְחִיל לְהִתְפַּלֵּל עִם הָנֵץ הַחַמָּה",s:"רמב״ם, הלכות תפילה ג, א"},
+ {c:"mikdash",h:"תפילות כנגד תמידין",t:"בבית המקדש הקריבו בכל יום שני קורבנות תמיד: בבוקר ובין הערביים. לפי רבי יהושע בן לוי, זמני התפילות נקבעו כנגדם.",q:"תְּפִלּוֹת כְּנֶגֶד תְּמִידִין תִּקְּנוּם",s:"ברכות כו ע״ב"},
+ {c:"avot",h:"אברהם תיקן תפילת שחרית",t:"לפי דעה אחרת, האבות תיקנו את התפילות. הגמרא מביאה ברייתא שמתאימה לשתי הדעות.",q:"אַבְרָהָם תִּקֵּן תְּפִלַּת שַׁחֲרִית, שֶׁנֶּאֱמַר: ״וַיַּשְׁכֵּם אַבְרָהָם בַּבֹּקֶר אֶל הַמָּקוֹם אֲשֶׁר עָמַד שָׁם״",s:"ברכות כו ע״ב"},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"שָׁעָה רִאשׁוֹנָה — מַאֲכַל לוּדִים",s:"שבת י ע״א"}]},
+2:{tag:"זמן שחרית לכל הדעות",items:[
+ {c:"both",h:"עדיין בוקר לכולם",t:"גם לפי חכמים וגם לפי רבי יהודה, זה זמן תפילת השחר."},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"שְׁנִיָּה — מַאֲכַל לִסְטִים",s:"שבת י ע״א"}]},
+3:{tag:"סוף זמן קריאת שמע (לרבי יהושע)",items:[
+ {c:"both",h:"״דרך בני מלכים״",t:"שימו לב: זה זמן קריאת שמע, ולא זמן התפילה. לפי רבי יהושע קוראים שמע של שחרית עד סוף שלוש שעות, כי אז בני מלכים קמים.",q:"רַבִּי יְהוֹשֻׁעַ אוֹמֵר, עַד שָׁלֹשׁ שָׁעוֹת, שֶׁכֵּן דֶּרֶךְ בְּנֵי מְלָכִים לַעֲמֹד בְּשָׁלֹשׁ שָׁעוֹת",s:"משנה ברכות א, ב"},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"שְׁלִישִׁית — מַאֲכַל יוֹרְשִׁין",s:"שבת י ע״א"}]},
+4:{tag:"סוף זמן שחרית לרבי יהודה",items:[
+ {c:"ry",h:"המשנה",t:"לפי רבי יהודה, תפילת השחר היא עד סוף השעה הרביעית.",q:"רַבִּי יְהוּדָה אוֹמֵר, עַד אַרְבַּע שָׁעוֹת",s:"משנה ברכות ד, א"},
+ {c:"mikdash",h:"למה דווקא ארבע? כנגד תמיד של שחר",t:"תפילת השחר היא כנגד תמיד של שחר. לפי רבי יהודה, תמיד של שחר הוקרב עד ארבע שעות.",q:"רַבִּי יְהוּדָה אוֹמֵר: עַד אַרְבַּע שָׁעוֹת שֶׁהֲרֵי תָּמִיד שֶׁל שַׁחַר קָרֵב וְהוֹלֵךְ עַד אַרְבַּע שָׁעוֹת",s:"ברכות כו ע״ב"},
+ {c:"mikdash",h:"עדות מבית המקדש",t:"רבי יהודה בן בבא העיד שהקריבו את תמיד השחר בארבע שעות.",q:"וְעַל תָּמִיד שֶׁל שַׁחַר שֶׁקָּרַב בְּאַרְבַּע שָׁעוֹת",s:"משנה עדויות ו, א; מובא בברכות כז ע״א"},
+ {c:"both",h:"הפסוק על המן: ״וְחַם הַשֶּׁמֶשׁ וְנָמָס״",t:"על המן נאמר שכאשר השמש חמה הוא נמס (שמות טז, כא). הגמרא שואלת באיזו שעה מדובר, ועונה: בשעה הרביעית, כשבשמש כבר חם אבל בצל עדיין קריר. ״כחום היום״, לעומת זאת, הוא שש שעות.",q:"אֵיזוֹ הִיא שָׁעָה שֶׁהַשֶּׁמֶשׁ חַם וְהַצֵּל צוֹנֵן — הֱוֵי אוֹמֵר בְּאַרְבַּע שָׁעוֹת",s:"ברכות כז ע״א"},
+ {c:"both",h:"״בַּבֹּקֶר בַּבֹּקֶר״: כל אחד לשיטתו",t:"לרבי יהודה ״בוקר״ נמשך עד ארבע שעות, ולחכמים עד חצות. כל אחד מהם דורש את המילה הכפולה ״בבוקר בבוקר״ לפי שיטתו.",q:"אִי רַבִּי יְהוּדָה עַד אַרְבַּע שָׁעוֹת נָמֵי צַפְרָא הוּא! אִי רַבָּנַן — עַד חֲצוֹת נָמֵי צַפְרָא הוּא",s:"ברכות כז ע״א"},
+ {c:"ry",h:"להלכה",t:"רב כהנא פסק כרבי יהודה בתפילת השחר. כך כתב גם הרמב״ם: זמנה עד סוף שעה רביעית. מי שהתפלל אחר כך עד חצות יצא ידי חובת תפילה, אבל לא התפלל ״בזמנה״.",q:"הֲלָכָה כְּרַבִּי יְהוּדָה, הוֹאִיל וּתְנַן בִּבְחִירָתָא כְּוָותֵיהּ",s:"ברכות כז ע״א; רמב״ם, הלכות תפילה ג, א"},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"רְבִיעִית זְמַן סְעוּדָה לְכׇל אָדָם",s:"שבת י ע״א (רב פפא)"}]},
+5:{tag:"לחכמים עדיין זמן שחרית",items:[
+ {c:"hach",h:"עדיין לפני חצות",t:"לפי רבי יהודה זמן שחרית כבר עבר, אבל לפי חכמים אפשר להתפלל עד חצות."},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"חֲמִישִׁית — מַאֲכַל פּוֹעֲלִים",s:"שבת י ע״א"}]},
+6:{tag:"חצות, סוף זמן שחרית לחכמים",items:[
+ {c:"hach",h:"המשנה",q:"תְּפִלַּת הַשַּׁחַר, עַד חֲצוֹת",s:"משנה ברכות ד, א"},
+ {c:"mikdash",h:"למה עד חצות? כנגד התמיד",q:"מִפְּנֵי מָה אָמְרוּ תְּפִלַּת הַשַּׁחַר עַד חֲצוֹת — שֶׁהֲרֵי תָּמִיד שֶׁל שַׁחַר קָרֵב וְהוֹלֵךְ עַד חֲצוֹת",s:"ברכות כו ע״ב"},
+ {c:"both",h:"״כְּחֹם הַיּוֹם״ = שש שעות",t:"הגמרא מבחינה בין ״וחם השמש״ (ארבע שעות) לבין ״כחום היום״, השעה החמה ביותר.",q:"כְּשֶׁהוּא אוֹמֵר ״כְּחֹם הַיּוֹם״, הֲרֵי שֵׁשׁ שָׁעוֹת אָמוּר",s:"ברכות כז ע״א"},
+ {c:"hach",h:"ומי שהתפלל אחרי חצות?",t:"מי שטעה והתפלל שחרית אחרי חצות מקבל שכר תפילה, אבל לא שכר ״תפילה בזמנה״.",q:"עַד חֲצוֹת, יָהֲבִי לֵיהּ שְׂכַר תְּפִלָּה בִּזְמַנָּהּ, מִכָּאן וְאֵילָךְ, שְׂכַר תְּפִלָּה — יָהֲבִי לֵיהּ, שְׂכַר תְּפִלָּה בִּזְמַנָּהּ — לָא יָהֲבִי לֵיהּ",s:"ברכות כו ע״א"},
+ {c:"life",h:"מה קורה בשעה הזאת?",t:LIFE_T,q:"שִׁשִּׁית — מַאֲכַל תַּלְמִידֵי חֲכָמִים",s:"שבת י ע״א"}]},
+7:{tag:"מנחה גדולה (6½) · סוף מוסף לרבי יהודה (7)",items:[
+ {c:"both",h:"מנחה גדולה: משש וחצי",q:"וְאֵיזוֹ הִיא מִנְחָה גְדוֹלָה מִשֵּׁשׁ שָׁעוֹת וּמֶחֱצָה וּלְמַעְלָה",s:"ברכות כו ע״ב"},
+ {c:"mikdash",h:"״בֵּין הָעַרְבַּיִם״: מתי מתחיל ״ערב״?",t:"התמיד השני הוקרב ״בין הערביים״. רבא מסביר שזמנו מתחיל כשהשמש מתחילה לנטות מערבה, כלומר אחרי חצות.",q:"״בֵּין הָעַרְבַּיִם״, מֵעִידָּנָא דְּמַתְחֵיל שִׁמְשָׁא לְמִעְרַב",s:"פסחים נח ע״א"},
+ {c:"mikdash",h:"ולמה 6½ ולא 6?",t:"בערב פסח שחל בערב שבת שחטו את התמיד כבר בשש וחצי, ולכן מי שמתפלל מזמן זה יצא.",q:"וּלְפִי שֶׁבְּעֶרֶב הַפֶּסַח שֶׁחָל לִהְיוֹת בְּעֶרֶב שַׁבָּת הָיוּ שׁוֹחֲטִין אֶת הַתָּמִיד בְּשֵׁשׁ שָׁעוֹת וּמֶחֱצָה, אָמְרוּ שֶׁהַמִּתְפַּלֵּל מֵאַחַר שֵׁשׁ שָׁעוֹת וּמֶחֱצָה יָצָא",s:"רמב״ם, הלכות תפילה ג, ב"},
+ {c:"ry",h:"מוסף: עד שבע שעות לרבי יהודה",t:"לחכמים מתפללים מוסף כל היום.",q:"רַבִּי יְהוּדָה אוֹמֵר: עַד שֶׁבַע שָׁעוֹת, שֶׁהֲרֵי קׇרְבַּן מוּסַף קָרֵב וְהוֹלֵךְ עַד שֶׁבַע שָׁעוֹת",s:"ברכות כו ע״ב"},
+ {c:"life",h:"ואם עדיין לא אכלו?",t:"אחרי השעה השישית הגמרא כבר לא ממליצה לאכול סעודה ראשונה. אביי מוסיף שהכוונה למי שלא טעם כלום בבוקר.",q:"מִכָּאן וְאֵילָךְ — כְּזוֹרֵק אֶבֶן לַחֵמֶת",s:"שבת י ע״א"}]},
+8:{tag:"זמן מנחה גדולה",items:[
+ {c:"both",h:"מנחה גדולה נמשכת",q:"זְמַן מִנְחָה גְּדוֹלָה מִשֵּׁשׁ שָׁעוֹת וּמֶחֱצָה עַד תֵּשַׁע שָׁעוֹת וּמֶחֱצָה",s:"רמב״ם, הלכות תפילה ג, ד"},
+ {c:"mikdash",h:"ערב פסח במקדש",t:"בערבי פסחים הקדימו את התמיד בשעה, כי אחריו שוחטים את קורבן הפסח.",q:"בְּעַרְבֵי פְסָחִים נִשְׁחָט בְּשֶׁבַע וּמֶחֱצָה וְקָרֵב בִּשְׁמֹנֶה וּמֶחֱצָה",s:"משנה פסחים ה, א; פסחים נח ע״א"}]},
+9:{tag:"שחיטת התמיד (8½)",items:[
+ {c:"mikdash",h:"בכל יום: שחיטה בשמונה וחצי",q:"תָּמִיד נִשְׁחָט בִּשְׁמֹנֶה וּמֶחֱצָה וְקָרֵב בְּתֵשַׁע וּמֶחֱצָה",s:"משנה פסחים ה, א"},
+ {c:"mikdash",h:"למה מאחרים בשעתיים?",t:"זמנו העיקרי של התמיד הוא כשהשמש נוטה מערבה. אבל בימים רגילים מקריבים לפניו נדרים ונדבות, כי התמיד צריך לחתום את קורבנות היום. לכן איחרו אותו בשתי שעות.",q:"מְאַחֲרִינַן לֵיהּ תַּרְתֵּי שָׁעֵי, וְעָבְדִינַן לֵיהּ בִּשְׁמוֹנֶה וּמֶחְצָה",s:"פסחים נח ע״א"}]},
+10:{tag:"מנחה קטנה (9½)",items:[
+ {c:"both",h:"מנחה קטנה: מתשע וחצי",q:"וְאֵיזוֹ הִיא מִנְחָה קְטַנָּה מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה וּלְמַעְלָה",s:"ברכות כו ע״ב"},
+ {c:"mikdash",h:"למה דווקא 9½?",t:"בשעה הזאת הוקרב התמיד של בין הערביים בכל יום רגיל.",q:"וּלְפִי שֶׁהָיָה הַתָּמִיד קָרֵב בְּכָל יוֹם בְּתֵשַׁע שָׁעוֹת וּמֶחֱצָה תִּקְּנוּ זְמַנָּהּ מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה וְהִיא הַנִּקְרֵאת מִנְחָה קְטַנָּה",s:"רמב״ם, הלכות תפילה ג, ב; משנה פסחים ה, א"},
+ {c:"avot",h:"יצחק תיקן תפילת מנחה",q:"יִצְחָק תִּקֵּן תְּפִלַּת מִנְחָה, שֶׁנֶּאֱמַר ״וַיֵּצֵא יִצְחָק לָשׂוּחַ בַּשָּׂדֶה לִפְנוֹת עָרֶב״",s:"ברכות כו ע״ב"}]},
+11:{tag:"פלג המנחה (10¾)",plag:true,items:[
+ {c:"plag",h:"מהו פלג המנחה?",t:"״פלג״ פירושו חצי. זהו אמצע זמן המנחה הקטנה (מ־9½ עד 12), כלומר שעה ורבע לפני השקיעה.",q:"פְּלַג הַמִּנְחָה אַחֲרוֹנָה אָמְרוּ, וְהִיא אַחַת עֶשְׂרֵה שָׁעוֹת חָסֵר רְבִיעַ",s:"ברכות כו ע״ב"},
+ {c:"ry",h:"סוף זמן מנחה לרבי יהודה",q:"רַבִּי יְהוּדָה אוֹמֵר: עַד פְּלַג הַמִּנְחָה, שֶׁהֲרֵי תָּמִיד שֶׁל בֵּין הָעַרְבַּיִם קָרֵב וְהוֹלֵךְ עַד פְּלַג הַמִּנְחָה",s:"ברכות כו ע״ב"},
+ {c:"ry",h:"מכאן אפשר להתפלל ערבית לרבי יהודה",t:"רב התפלל ערבית של שבת בערב שבת, כשעוד היה יום, כשיטת רבי יהודה. רב הונא וחכמים לא התפללו עד הערב. ומה המסקנה?",q:"הַשְׁתָּא דְּלָא אִתְּמַר הִלְכְתָא לָא כְּמָר וְלָא כְּמָר, דַּעֲבַד כְּמָר — עֲבַד, וְדַעֲבַד כְּמָר — עֲבַד",s:"ברכות כז ע״א"},
+ {c:"both",h:"כך פסק הרמב״ם",q:"וּזְמַן מִנְחָה קְטַנָּה מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה עַד שֶׁיִּשָּׁאֵר מִן הַיּוֹם שָׁעָה וּרְבִיעַ. וְיֵשׁ לוֹ לְהִתְפַּלֵּל אוֹתָהּ עַד שֶׁתִּשְׁקַע הַחַמָּה",s:"רמב״ם, הלכות תפילה ג, ד"}]},
+12:{tag:"עד הערב: סוף זמן מנחה לחכמים",items:[
+ {c:"hach",h:"המשנה",q:"תְּפִלַּת הַמִּנְחָה עַד הָעֶרֶב",s:"משנה ברכות ד, א"},
+ {c:"mikdash",h:"למה עד הערב?",q:"מִפְּנֵי מָה אָמְרוּ תְּפִלַּת הַמִּנְחָה עַד הָעֶרֶב — שֶׁהֲרֵי, תָּמִיד שֶׁל בֵּין הָעַרְבַּיִם קָרֵב וְהוֹלֵךְ עַד הָעֶרֶב",s:"ברכות כו ע״ב"}]},
+13:{name:"לילה: תפילת ערבית",tag:"״אין לה קבע״",items:[
+ {c:"both",h:"המשנה",q:"תְּפִלַּת הָעֶרֶב אֵין לָהּ קֶבַע",s:"משנה ברכות ד, א"},
+ {c:"mikdash",h:"למה אין לה זמן קבוע?",t:"חלקי קורבנות שלא נשרפו עד הערב המשיכו לעלות על המזבח כל הלילה.",q:"שֶׁהֲרֵי אֵבָרִים וּפְדָרִים שֶׁלֹּא נִתְעַכְּלוּ מִבָּעֶרֶב, קְרֵבִים וְהוֹלְכִים כׇּל הַלַּיְלָה",s:"ברכות כו ע״ב"},
+ {c:"avot",h:"יעקב תיקן תפילת ערבית",q:"יַעֲקֹב תִּקֵּן תְּפִלַּת עַרְבִית, שֶׁנֶּאֱמַר: ״וַיִּפְגַּע בַּמָּקוֹם וַיָּלֶן שָׁם״",s:"ברכות כו ע״ב"},
+ {c:"both",h:"מתי מתחילים?",t:"לחכמים, מתחילים ערבית בסוף היום. לרבי יהודה אפשר כבר מפלג המנחה (ראו שעה אחת־עשרה). לפי הרמב״ם, זמנה הרגיל הוא כל הלילה:",q:"זְמַנָּהּ מִתְּחִלַּת הַלַּיְלָה עַד שֶׁיַּעֲלֶה עַמּוּד הַשַּׁחַר",s:"רמב״ם, הלכות תפילה ג, ו"}]}
+};
+const MISHNA_HTML='<span class="lbl">משנה ברכות ד, א</span><span class="q">תְּפִלַּת הַשַּׁחַר <span class="h">עַד חֲצוֹת</span>. רַבִּי יְהוּדָה אוֹמֵר, <span class="r">עַד אַרְבַּע שָׁעוֹת</span>. תְּפִלַּת הַמִּנְחָה <span class="h">עַד הָעֶרֶב</span>. רַבִּי יְהוּדָה אוֹמֵר, <span class="r">עַד פְּלַג הַמִּנְחָה</span>. תְּפִלַּת הָעֶרֶב אֵין לָהּ קֶבַע. וְשֶׁל מוּסָפִין <span class="h">כָּל הַיּוֹם</span>. רַבִּי יְהוּדָה אוֹמֵר, <span class="r">עַד שֶׁבַע שָׁעוֹת</span>.</span>';
+
+const MCARDS=[
+ {k:"שחרית",lines:[[["תְּפִלַּת הַשַּׁחַר, "],["עַד חֲצוֹת","hach","sh"],["."]],[["רַבִּי יְהוּדָה אוֹמֵר, "],["עַד אַרְבַּע שָׁעוֹת","ry","sh"],["."]]]},
+ {k:"מנחה",lines:[[["תְּפִלַּת הַמִּנְחָה "],["עַד הָעֶרֶב","hach","mn"],["."]],[["רַבִּי יְהוּדָה אוֹמֵר, "],["עַד פְּלַג הַמִּנְחָה","ry","mn"],["."]]]},
+ {k:"ערבית",lines:[[["תְּפִלַּת הָעֶרֶב "],["אֵין לָהּ קֶבַע","both","ar"],["."]]]},
+ {k:"מוסף",lines:[[["וְשֶׁל מוּסָפִין "],["כָּל הַיּוֹם","hach","mu"],["."]],[["רַבִּי יְהוּדָה אוֹמֵר, "],["עַד שֶׁבַע שָׁעוֹת","ry","mu"],["."]]]}
+];
+const HLR={sh:{hach:[0,6],ry:[0,4]},mn:{hach:[6.5,12],ry:[6.5,10.75]},ar:{both:[12,13]},mu:{hach:[0,12],ry:[0,7]}};
+
+const FB="#1d4ed8", FO="#c2410c";
+const FOCUS={
+ sh:{cap:"שחרית: חכמים — עד חצות (סוף שעה 6) · רבי יהודה — עד ארבע שעות (סוף שעה 4)",cap2:"שניהם: כנגד תמיד של שחר (ברכות כו ע״ב)",mk:[0,4,6],
+   lanes:[[{h1:0,h2:6,c:FB,t:"שחרית עד חצות",who:"hach"}],[{h1:0,h2:4,c:FO,t:"שחרית עד 4 שעות",who:"ry"},{h1:4,h2:6,c:"#fde4d6",tc:"#7c2d12",t:"עד חצות: יצא, אך לא ״בזמנה״",dash:1}]]},
+ mn:{cap:"מנחה: חכמים — עד הערב (שקיעה) · רבי יהודה — עד פלג המנחה (10¾)",cap2:"שניהם: מ־6½ (מנחה גדולה), כנגד תמיד של בין הערביים",mk:[6.5,9.5,10.75,12],
+   lanes:[[{h1:6.5,h2:12,c:FB,t:"מנחה עד הערב",who:"hach"}],[{h1:6.5,h2:10.75,c:FO,t:"מנחה עד פלג המנחה",who:"ry"}]]},
+ ar:{cap:"ערבית ״אין לה קבע״ — כל הלילה. ממתי מתחילים?",cap2:"חכמים — מהערב · רבי יהודה — כבר מפלג המנחה · ״דעבד כמר עבד ודעבד כמר עבד״ (ברכות כז ע״א)",mk:[10.75,12],
+   lanes:[[{h1:12,h2:13,c:"#1e2a52",t:"ערבית מהערב",who:"hach",night:1}],[{h1:10.75,h2:13,c:"#1e2a52",t:"ערבית מפלג",who:"ry",night:1,pre:FO}]]},
+ mu:{cap:"מוסף: חכמים — כל היום · רבי יהודה — עד שבע שעות (סוף שעה 7)",cap2:"כנגד קרבן מוסף (ברכות כו ע״ב)",mk:[0,7,12],
+   lanes:[[{h1:0,h2:12,c:FB,t:"מוסף כל היום",who:"hach"}],[{h1:0,h2:7,c:FO,t:"מוסף עד 7 שעות",who:"ry"}]]}
+};
+
+  const $=id=>document.getElementById(id);
+  const NS="http://www.w3.org/2000/svg";
+  const pad=n=>String(n).padStart(2,"0");
+  const sind=d=>Math.sin(d*Math.PI/180), cosd=d=>Math.cos(d*Math.PI/180), tand=d=>Math.tan(d*Math.PI/180);
+  function hm(min){ let x=Math.round(min); x=((x%1440)+1440)%1440; return pad(Math.floor(x/60))+":"+pad(x%60); }
+  function frac(h){ const w=Math.floor(h), f=h-w; const s=f===0.25?"¼":f===0.5?"½":f===0.75?"¾":""; return (w?w:"")+s || "0"; }
+  function el(tag,attrs,text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
+  const NUM="(?:\\d+(?:[.:]\\d+)?[¼½¾]?|[¼½¾])"; const FRX=new RegExp("("+NUM+"(?:\\s*[−+÷×=]\\s*"+NUM+")+|"+NUM+")","g");
+  const ISO=s=>String(s).replace(/(\d*[¼½¾])/g,"\u2066$1\u2069");
+  const FR=s=>String(s).replace(/<[^>]*>|[^<]+/g,m=>m[0]==="<"?m:m.replace(FRX,'<bdi dir="ltr">$1</bdi>'));
+  function h(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=FR(html); return e; }
+
+  function todayISO(){
+    return new Intl.DateTimeFormat("en-CA",{ timeZone: TZNAME, year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+  }
+  function tzOffsetHours(y,m,d){
+    const probe = new Date(Date.UTC(y, m-1, d, 12, 0, 0));
+    const parts = new Intl.DateTimeFormat("en-US",{ timeZone: TZNAME, timeZoneName:"shortOffset", hour:"2-digit", hour12:false }).formatToParts(probe);
+    const name = (parts.find(p=>p.type==="timeZoneName")||{}).value || "GMT+2";
+    const mm = name.match(/([+-])(\d+)(?::(\d+))?/);
+    if(!mm) return 2;
+    return (mm[1]==="-"?-1:1)*(+mm[2]+(mm[3]?+mm[3]/60:0));
+  }
+  function julianDay(y,m,d,hour){
+    let yy=y, mm=m; const day=d+hour/24;
+    if(mm<=2){ yy--; mm+=12; }
+    const A=Math.floor(yy/100), B=2-A+Math.floor(A/4);
+    return Math.floor(365.25*(yy+4716))+Math.floor(30.6001*(mm+1))+day+B-1524.5;
+  }
+  function noaaParams(jd){
+    const t=(jd-2451545.0)/36525.0;
+    const L0=(280.46646+t*(36000.76983+t*0.0003032))%360;
+    const M=357.52911+t*(35999.05029-0.0001537*t);
+    const e=0.016708634-t*(0.000042037+0.0000001267*t);
+    const C=sind(M)*(1.914602-t*(0.004817+0.000014*t))+sind(2*M)*(0.019993-0.000101*t)+sind(3*M)*0.000289;
+    const trueLong=L0+C;
+    const omega=125.04-1934.136*t;
+    const lam=trueLong-0.00569-0.00478*sind(omega);
+    const seconds=21.448-t*(46.815+t*(0.00059-t*0.001813));
+    const eps0=23+(26+(seconds/60))/60;
+    const eps=eps0+0.00256*cosd(omega);
+    const decl=Math.asin(sind(eps)*sind(lam))*180/Math.PI;
+    const y=Math.pow(tand(eps/2),2);
+    const eqTime=4*(y*sind(2*L0)-2*e*sind(M)+4*e*y*sind(M)*cosd(2*L0)-0.5*y*y*sind(4*L0)-1.25*e*e*sind(2*M))*(180/Math.PI);
+    return {decl, eqTime};
+  }
+  function hourAngle(lat, decl){
+    const cosH=(cosd(ZENITH)/(cosd(lat)*cosd(decl)))-tand(lat)*tand(decl);
+    if(cosH>1||cosH<-1) return null;
+    return Math.acos(cosH)*180/Math.PI;
+  }
+  function solarTimes(y,m,d){
+    const tz=tzOffsetHours(y,m,d);
+    function paramsAt(localMin){
+      const utcHours=localMin/60-tz;
+      const jd=julianDay(y,m,d,utcHours);
+      return noaaParams(jd);
+    }
+    let p=paramsAt(12*60);
+    function riseSet(p){
+      const sn=720-4*LON-p.eqTime+tz*60;
+      const ha=hourAngle(LAT,p.decl);
+      if(ha==null) return null;
+      return {sn, rise:sn-ha*4, set:sn+ha*4};
+    }
+    let rs=riseSet(p); if(!rs) return null;
+    p=paramsAt(rs.rise); rs={...rs, rise:riseSet(p).rise};
+    p=paramsAt(rs.set);  rs={...rs, set:riseSet(p).set};
+    return {tz, riseMin:rs.rise, setMin:rs.set, rise:rs.rise, set:rs.set};
+  }
+
+  /* ================= state ================= */
+  const S={iso:null,rise:0,set:0,hr:0,tab:"hach",sel:null,plagStep:0,focus:null};
+
+  function setDate(iso){
+    const [y,m,d]=iso.split("-").map(Number);
+    const s=solarTimes(y,m,d); if(!s) return;
+    S.iso=iso; S.rise=Math.round(s.riseMin); S.set=Math.round(s.setMin); S.hr=(S.set-S.rise)/12;
+    $("date").value=iso;
+    $("fRise").textContent=hm(S.rise); $("fSet").textContent=hm(S.set);
+    const sec=Math.round(S.hr*60); $("fHour").textContent=Math.floor(sec/60)+":"+pad(sec%60);
+    try{
+      const dt=new Date(Date.UTC(y,m-1,d,12));
+      const wd=new Intl.DateTimeFormat("he-IL",{weekday:"long",timeZone:"UTC"}).format(dt);
+      const hb=new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{day:"numeric",month:"long",timeZone:"UTC"}).format(dt);
+      $("hebDate").textContent=wd+" · "+hb;
+    }catch(e){ $("hebDate").textContent=""; }
+    renderTL();
+    if($("info").classList.contains("on")) openInfo(S.sel);
+    if($("plag").classList.contains("on")) plagGo(S.plagStep);
+  }
+  const T=h=>S.rise+h*S.hr; // minutes from midnight at temporary hour h
+
+  /* ================= timeline ================= */
+  const C={hach:"#1d4ed8",ry:"#c2410c",gd:"#8b5cf6",kt:"#5b21b6",plag:"#db2777",night:"#1e2a52",musH:"#93c5fd",musR:"#fdba74"};
+  const MK={0:{n:"הנץ החמה",c:"#b45309",o:1},4:{n:"סוף שחרית (ר״י)",c:C.ry,o:4},6:{n:"חצות",c:C.hach,o:6},6.5:{n:"מנחה גדולה",c:C.gd,o:7},
+            7:{n:"סוף מוסף (ר״י)",c:C.ry,o:7},9.5:{n:"מנחה קטנה",c:C.kt,o:10},10.75:{n:"פלג המנחה",c:C.plag,o:11},12:{n:"שקיעה",c:"#9a3412",o:12}};
+  const MKSET={hach:[0,6,6.5,9.5,12],ry:[0,4,6.5,7,9.5,10.75,12],both:[0,4,6,6.5,9.5,10.75,12]};
+  function lanes(tab){
+    const sh={h1:0,h2:6,c:C.hach,t:"שחרית · מהנץ עד חצות"};
+    const mh=[{h1:6.5,h2:9.5,c:C.gd,t:"מנחה גדולה"},{h1:9.5,h2:12,c:C.kt,t:"מנחה קטנה · עד הערב"}];
+    const ah={h1:12,h2:13,c:C.night,t:"ערבית ☾ אין לה קבע",night:1};
+    const muh={h1:0,h2:12,c:C.musH,t:"מוסף (בימים שיש בהם): כל היום",tc:"#0f1b33",thin:1};
+    const sr=[{h1:0,h2:4,c:C.ry,t:"שחרית · עד 4 שעות"},{h1:4,h2:6,c:"#fde4d6",tc:"#7c2d12",t:"עד חצות: יצא, אך לא ״בזמנה״",dash:1}];
+    const mr=[{h1:6.5,h2:9.5,c:C.gd,t:"מנחה גדולה"},{h1:9.5,h2:10.75,c:C.kt,t:"עד פלג"}];
+    const ar={h1:10.75,h2:13,c:C.night,t:"ערבית ☾ מפלג המנחה",night:1};
+    const mur={h1:0,h2:7,c:C.musR,t:"מוסף: עד 7 שעות",tc:"#0f1b33",thin:1};
+    if(tab==="hach") return [[sh],mh,[ah],[muh]];
+    if(tab==="ry") return [sr,mr,[ar],[mur]];
+    const P=(arr,who)=>arr.map(s=>Object.assign({},s,{who}));
+    return [P([sh],"hach"),P(sr.slice(0,1),"ry"),P([{h1:6.5,h2:12,c:C.hach,t:"מנחה · עד הערב"}],"hach"),P([{h1:6.5,h2:10.75,c:C.ry,t:"מנחה · עד פלג המנחה"}],"ry"),
+            P([{h1:12,h2:13,c:C.night,t:"ערבית מהערב",night:1}],"hach"),P([{h1:10.75,h2:13,c:"#3b2a52",t:"ערבית מפלג",night:1}],"ry"),
+            P([{h1:0,h2:12,c:C.musH,tc:"#0f1b33",t:"מוסף · כל היום",thin:1}],"hach"),P([{h1:0,h2:7,c:C.musR,tc:"#0f1b33",t:"מוסף · עד 7",thin:1}],"ry")];
+  }
+  function mix(a,b,t){ const pa=a.match(/\w\w/g).map(x=>parseInt(x,16)),pb=b.match(/\w\w/g).map(x=>parseInt(x,16)); return "#"+pa.map((v,i)=>pad(Math.round(v+(pb[i]-v)*t).toString(16))).join(""); }
+  function sky(i){ const t=(i-0.5)/12; return t<.5?mix("fde68a","bfe3fb",t*2):mix("bfe3fb","fdba74",(t-.5)*2); }
+
+  let G=null;
+  function renderTL(){
+    const svg=$("tl"); const r=$("stage").getBoundingClientRect(); const W=Math.max(300,r.width), H=Math.max(240,r.height);
+    svg.setAttribute("viewBox","0 0 "+W+" "+H); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const s=Math.max(0.7,Math.min(W/1500,H/620,1.6));
+    const fw=(G&&G.fw)||document.getElementById("calcFab").offsetWidth||0; const padR=Math.max(18*s,fw+10), nightW=Math.max(120*s,W*0.095), padL=14*s;
+    const x0=W-padR, x12=padL+nightW, pw=(x0-x12)/12;
+    const X=hh=>hh<=12? x0-hh*pw : x12-(hh-12)*nightW;
+    const axFs=Math.max(14,18*s), tW=axFs*2.9, alt=pw<tW+8*s;
+    const top=8*s, hh=66*s, yM=top+hh+10*s, rowH=56*s, yB=yM+2*rowH+12*s, axH=(alt?2:1)*(axFs*1.6)+8*s, yAx=H-axH-4*s;
+    G={X,s,pw,fw:fw||(G&&G.fw)};
+    const defs=el("defs",{}); svg.appendChild(defs);
+    const ng=el("linearGradient",{id:"ng",x1:"1",x2:"0",y1:"0",y2:"0"}); ng.appendChild(el("stop",{offset:"0","stop-color":"#334a85"})); ng.appendChild(el("stop",{offset:"1","stop-color":"#0b1530"})); defs.appendChild(ng);
+    const hp=el("pattern",{id:"hatch",width:12*s,height:12*s,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"}); hp.appendChild(el("rect",{width:12*s,height:12*s,fill:"#fde4d6"})); hp.appendChild(el("line",{x1:0,y1:0,x2:0,y2:12*s,stroke:"#f4a77f","stroke-width":4*s})); defs.appendChild(hp);
+    // night background + label
+    svg.appendChild(el("rect",{x:padL,y:top,width:nightW,height:yAx+axH-top,rx:14*s,fill:"url(#ng)"}));
+    // hour columns
+    for(let i=1;i<=13;i++){
+      const g=el("g",{class:"hcol"+(S.sel===i?" sel":""),tabindex:"0",role:"button","data-h":i,"aria-label":i<13?("שעה "+i):"לילה"});
+      const xa=i<13?X(i):padL, wd=i<13?pw:nightW;
+      g.appendChild(el("rect",{class:"hv",x:xa,y:top,width:wd,height:yAx+axH-top,rx:10*s}));
+      if(i<13){
+        g.appendChild(el("rect",{x:xa+2*s,y:top,width:wd-4*s,height:hh,rx:12*s,fill:sky(i),stroke:S.sel===i?"#ca8a04":"none","stroke-width":4*s}));
+        g.appendChild(el("text",{class:"hnum","data-n":i,x:xa+wd/2,y:top+hh*0.5+Math.min(48*s,pw*0.42)*0.36,"text-anchor":"middle","font-size":Math.min(48*s,pw*0.42),"font-weight":900,fill:"#0f1b33"},String(i)));
+      } else {
+        g.appendChild(el("text",{x:xa+wd/2,y:top+33*s,"text-anchor":"middle","font-size":27*s,"font-weight":800,fill:"#fff"},"לילה ✦"));
+        g.appendChild(el("text",{x:xa+wd/2,y:top+60*s,"text-anchor":"middle","font-size":16*s,"font-weight":700,fill:"#c7d2fe"},"אחרי "+hm(S.set)));
+      }
+      svg.appendChild(g);
+    }
+    // grid lines
+    for(let i=0;i<=12;i++) svg.appendChild(el("line",{x1:X(i),x2:X(i),y1:top+hh,y2:yAx+4*s,stroke:(i===0||i===12)?"#a8a29e":"#c9bfa8","stroke-width":(i===0||i===12)?2.5*s:1.6*s,class:"band"}));
+    // mishnah highlight
+    if(S.hl){ const [a1,a2]=S.hl.r; const col=S.hl.who==="ry"?C.ry:S.hl.who==="hach"?C.hach:"#7c3aed";
+      svg.appendChild(el("rect",{class:"hlband",x:X(a2),y:top+hh+4*s,width:X(a1)-X(a2),height:yAx-top-hh-4*s,rx:12*s,fill:"#fde047","fill-opacity":.35,stroke:col,"stroke-width":5*s}));
+      const xe=X(a2); if(a2<=12) svg.appendChild(el("line",{class:"hlband",x1:xe,x2:xe,y1:top+hh,y2:yAx,stroke:"#facc15","stroke-width":10*s,"stroke-linecap":"round"})); }
+    // bands
+    let yB2=yB;
+    // (no caption text inside the timeline in focus views)
+    const L=S.focus?FOCUS[S.focus].lanes:lanes(S.tab), gap=(S.focus?18:8)*s, avail=yAx-yB2-8*s;
+    const weights=L.map(l=>l[0].thin?0.65:1), wsum=weights.reduce((a,b)=>a+b,0);
+    let unit=Math.min((S.focus?110:92)*s,(avail-gap*(L.length-1))/wsum);
+    let y=yB2;
+    L.forEach((lane,li)=>{
+      const lh=unit*weights[li];
+      lane.forEach(sg=>{
+        const xa=X(sg.h2), wd=X(sg.h1)-X(sg.h2);
+        const g=el("g",{class:"band"});
+        g.appendChild(el("rect",{x:xa,y:y,width:wd,height:lh,rx:Math.min(12*s,lh/2),fill:sg.dash?"url(#hatch)":(sg.night?"none":sg.c),stroke:sg.night?(sg.who==="ry"?"#fdba74":"#a5b4fc"):"none","stroke-width":sg.night?3*s:0,"stroke-dasharray":sg.night?(6*s)+" "+(5*s):""}));
+        if(sg.night && sg.h1<12){ g.appendChild(el("rect",{x:X(12),y:y,width:X(sg.h1)-X(12),height:lh,rx:Math.min(12*s,lh/2),fill:sg.pre||"#4c1d95",opacity:.85})); }
+        let fs=Math.min(21*s,lh*0.48); const label=(sg.who?(sg.who==="hach"?"חכמים · ":(S.focus?"רבי יהודה · ":"ר״י · ")):"")+sg.t;
+        while(fs>9 && label.length*fs*0.52>wd-14*s) fs-=1;
+        const tx=el("text",{x:xa+wd/2,y:y+lh/2+fs*0.36,"text-anchor":"middle","font-size":fs,"font-weight":800,fill:sg.tc||"#fff"},label);
+        g.appendChild(tx);
+        if(sg.night && sg.h1<12){ tx.setAttribute("x",X(12)+(X(sg.h1)-X(12))/2); tx.setAttribute("fill","#fff"); let f2=fs; while(f2>9&&label.length*f2*0.52>X(sg.h1)-X(12)-10*s) f2-=1; tx.setAttribute("font-size",f2);
+          g.appendChild(el("text",{x:padL+nightW/2,y:y+lh/2+fs*0.36,"text-anchor":"middle","font-size":Math.min(fs,17*s),"font-weight":700,fill:"#c7d2fe"},"כל הלילה ←")); }
+        if(sg.night && sg.h1===12){ tx.setAttribute("fill","#fff"); const parts=label.split(/ ☾ | · /); if(parts.length>1){ tx.textContent=parts[0]; let f1=Math.min(22*s,lh*0.34); tx.setAttribute("font-size",f1); tx.setAttribute("y",y+lh*0.45); g.appendChild(el("text",{x:xa+wd/2,y:y+lh*0.45+f1*1.05,"text-anchor":"middle","font-size":Math.min(14*s,lh*0.24,nightW/8),"font-weight":700,fill:"#c7d2fe"},parts[1])); } }
+        svg.appendChild(g);
+      });
+      y+=lh+gap;
+    });
+    // bottom axis
+    for(let i=0;i<=12;i++){
+      const row=alt?(i%2):0, edge=(i===0||i===12), cy=yAx+4*s+row*axFs*1.6;
+      const bg=i===0?"#b45309":i===12?"#9a3412":"#fff", fg=edge?"#fff":"#0f1b33";
+      const g=el("g",{class:"band tick","data-b":i});
+      if(row) g.appendChild(el("line",{x1:X(i),x2:X(i),y1:yAx+4*s,y2:cy,stroke:"#c9bfa8","stroke-width":1.6*s}));
+      g.appendChild(el("rect",{x:X(i)-tW/2,y:cy,width:tW,height:axFs*1.45,rx:axFs*0.4,fill:bg,stroke:edge?"none":"#c9bfa8","stroke-width":1.2*s}));
+      g.appendChild(el("text",{class:"btime",x:X(i),y:cy+axFs*1.08,"text-anchor":"middle","font-size":axFs,"font-weight":800,fill:fg,direction:"ltr"},hm(T(i))));
+      svg.appendChild(g);
+    }
+    // markers
+    const ms=S.focus?FOCUS[S.focus].mk:MKSET[S.tab]; const placed=[[],[]];
+    ms.forEach(k=>{
+      const m=MK[k], x=X(k), t=hm(T(k));
+      const w=Math.max(m.n.length*10.5*s,66*s)+22*s;
+      let row=0; if(placed[0].some(p=>Math.abs(p-x)<(w/2+placed[0].w/2+6*s))) row=1;
+      placed[row].push(x); placed[row].w=w;
+      let px=Math.min(Math.max(x,padL+w/2),W-(G.fw||0)-w/2-6);
+      const py=yM+row*rowH;
+      const g=el("g",{class:"mk",tabindex:"0",role:"button","data-o":m.o,"aria-label":m.n+" "+t});
+      g.appendChild(el("line",{x1:x,x2:x,y1:py+rowH-6*s,y2:yAx,stroke:m.c,"stroke-width":3*s,"stroke-dasharray":(7*s)+" "+(5*s),"pointer-events":"none"}));
+      g.appendChild(el("rect",{class:"pill",x:px-w/2,y:py,width:w,height:rowH-8*s,rx:12*s,fill:m.c}));
+      g.appendChild(el("text",{x:px,y:py+20*s,"text-anchor":"middle","font-size":17*s,"font-weight":800,fill:"#fff"},m.n));
+      g.appendChild(el("text",{x:px,y:py+41*s,"text-anchor":"middle","font-size":20*s,"font-weight":800,fill:"#fff",direction:"ltr"},t));
+      svg.appendChild(g);
+    });
+    // now line
+    const now=new Date(); const nowMin=now.getHours()*60+now.getMinutes();
+    if(S.iso===todayISO()){
+      const hNow=(nowMin-S.rise)/S.hr;
+      if(nowMin>=S.rise && nowMin<=S.set+360){
+        const xn=nowMin<=S.set?X(hNow):X(12)-Math.min(0.92,(nowMin-S.set)/360)*nightW;
+        svg.appendChild(el("line",{x1:xn,x2:xn,y1:top+hh,y2:yAx+4*s,stroke:"#dc2626","stroke-width":4*s,class:"band"}));
+        svg.appendChild(el("circle",{cx:xn,cy:top+hh+2*s,r:7*s,fill:"#dc2626",class:"band"}));
+        svg.appendChild(el("text",{x:xn,y:top+hh+26*s,"text-anchor":"middle","font-size":15*s,"font-weight":800,fill:"#dc2626",stroke:"#fff","stroke-width":4*s,"paint-order":"stroke",class:"band"},"עכשיו"));
+      }
+    }
+  }
+
+  /* ================= info panel ================= */
+  function openInfo(i){
+    if(!i) return; closePlag(); S.sel=i; const d=INFO[i];
+    $("iKick").textContent=i<13?("שעה "+i+" מתוך 12 שעות זמניות"):"אחרי השקיעה";
+    $("iTitle").textContent=i<13?("השעה ה"+HOURNAMES[i]):d.name;
+    $("iTag").innerHTML=FR(d.tag);
+    $("iClock").textContent=i<13?(hm(T(i-1))+" – "+hm(T(i))):(hm(S.set)+" →");
+    const sec=Math.round(S.hr*60); $("iLen").textContent=i<13?("אורך השעה היום: "+Math.floor(sec/60)+" דק׳ ו־"+(sec%60)+" שנ׳"):"";
+    const b=$("iBody"); b.innerHTML="";
+    d.items.forEach(it=>{
+      const box=h("div","item "+it.c);
+      box.appendChild(h("h3",null,'<span class="chip">'+CHIP[it.c]+"</span>"+it.h));
+      if(it.t) box.appendChild(h("p",null,it.t));
+      if(it.q){ const q=h("div","q"); q.textContent="״"+it.q+"״"; box.appendChild(q); }
+      if(it.s) box.appendChild(h("div","s",it.s));
+      if(it.c==="plag"){ const bt=h("button","goplag","להסבר המונפש של פלג המנחה ▶"); bt.onclick=()=>openPlag(); box.appendChild(bt); }
+      b.appendChild(box);
+    });
+    b.scrollTop=0;
+    $("iPrev").disabled=i<=1; $("iNext").disabled=i>=13;
+    $("info").classList.add("on");
+    renderTL();
+  }
+  function closeInfo(){ if(!$("info").classList.contains("on")) return; $("info").classList.remove("on"); S.sel=null; renderTL(); }
+
+  /* ================= plag explainer ================= */
+  const PV=[
+   {show:["all"],exp:"<b>כל זמן המנחה</b> לפי חכמים: מ־6½ שעות (מנחה גדולה) ועד השקיעה, שהיא שעה 12.<br>כמה זמן זה? <b>12 − 6½ = 5½</b> שעות.",
+    src:[{c:"hach",h:"המשנה",q:"תְּפִלַּת הַמִּנְחָה עַד הָעֶרֶב",s:"משנה ברכות ד, א"},{c:"both",h:"מנחה גדולה",q:"וְאֵיזוֹ הִיא מִנְחָה גְדוֹלָה מִשֵּׁשׁ שָׁעוֹת וּמֶחֱצָה וּלְמַעְלָה",s:"ברכות כו ע״ב"}]},
+   {show:["all","l925","x925","l1075"],exp:"אולי ״פלג המנחה״ הוא חצי מכל זמן המנחה?<br>חצי מ־5½ הוא 2¾, ו־<b>6½ + 2¾ = 9¼</b>.<br>אבל הגמרא אומרת שפלג המנחה הוא <b>״אחת עשרה שעות חסר רביע״</b>, כלומר 10¾. אז הוא <u>לא</u> חצי מכל זמן המנחה!",
+    src:[{c:"plag",h:"הברייתא",q:"פְּלַג הַמִּנְחָה אַחֲרוֹנָה אָמְרוּ, וְהִיא אַחַת עֶשְׂרֵה שָׁעוֹת חָסֵר רְבִיעַ",s:"ברכות כו ע״ב"}]},
+   {show:["gd","kt"],exp:"את זמן המנחה מחלקים לשניים:<br><b>מנחה גדולה</b>: מ־6½ עד 9½.<br><b>מנחה קטנה</b>: מ־9½ עד 12.<br>אורך המנחה הקטנה: <b>12 − 9½ = 2½</b> שעות.",
+    src:[{c:"both",h:"שתי מנחות",q:"וְאֵיזוֹ הִיא מִנְחָה גְדוֹלָה מִשֵּׁשׁ שָׁעוֹת וּמֶחֱצָה וּלְמַעְלָה. וְאֵיזוֹ הִיא מִנְחָה קְטַנָּה מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה וּלְמַעְלָה",s:"ברכות כו ע״ב"}]},
+   {show:["gd","kt","h1","h2","l1075"],exp:"פלג = <b>חצי של המנחה הקטנה</b>.<br><b>2½ ÷ 2 = 1¼</b> שעות, ולכן <b>9½ + 1¼ = 10¾</b>, כלומר 12 − 1¼.<br>זה בדיוק ״אחת עשרה שעות חסר רביע״. ביום שנבחר זה בשעה <b id=\"pvClock\"></b>.",
+    src:[{c:"both",h:"כך פסק הרמב״ם",q:"וּזְמַן מִנְחָה קְטַנָּה מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה עַד שֶׁיִּשָּׁאֵר מִן הַיּוֹם שָׁעָה וּרְבִיעַ",s:"רמב״ם, הלכות תפילה ג, ד"}]},
+   {show:["gd","kt","t0","t1","t2","l65"],exp:"<b>ולמה מנחה קטנה מתחילה דווקא ב־9½?</b><br>כי בשעה הזאת הוקרב התמיד של בין הערביים בכל יום רגיל. זמנו העיקרי של התמיד הוא משש וחצי, כשהשמש כבר נוטה מערבה. אבל ביום רגיל הקריבו לפניו נדרים ונדבות, ולכן איחרו אותו בשעתיים: <b>שחטו ב־8½ והקריבו ב־9½</b>.<br>ומנחה גדולה ב־6½? בערב פסח שחל בערב שבת השאירו את התמיד בזמנו העיקרי, <b>6½</b>, ולכן מי שמתפלל מאז יצא.",
+    src:[{c:"mikdash",h:"המשנה בפסחים",q:"תָּמִיד נִשְׁחָט בִּשְׁמֹנֶה וּמֶחֱצָה וְקָרֵב בְּתֵשַׁע וּמֶחֱצָה",s:"משנה פסחים ה, א"},{c:"mikdash",h:"רבא",q:"מִצְוָתוֹ דְּתָמִיד מִשֶּׁיִּנָּטוּ צִלְלֵי עֶרֶב... מְאַחֲרִינַן לֵיהּ תַּרְתֵּי שָׁעֵי, וְעָבְדִינַן לֵיהּ בִּשְׁמוֹנֶה וּמֶחְצָה... חָל עֶרֶב פֶּסַח לִהְיוֹת עֶרֶב שַׁבָּת... מוֹקְמִינַן לֵיהּ אַדִּינֵיהּ, בְּשֵׁשׁ וּמֶחְצָה",s:"פסחים נח ע״א"},{c:"both",h:"הרמב״ם",q:"וּלְפִי שֶׁהָיָה הַתָּמִיד קָרֵב בְּכָל יוֹם בְּתֵשַׁע שָׁעוֹת וּמֶחֱצָה תִּקְּנוּ זְמַנָּהּ מִתֵּשַׁע שָׁעוֹת וּמֶחֱצָה וְהִיא הַנִּקְרֵאת מִנְחָה קְטַנָּה",s:"רמב״ם, הלכות תפילה ג, ב"}]}
+  ];
+  function buildPlag(){
+    const tr=$("pvTrack"); tr.innerHTML="";
+    const R=hh=>((hh-6)/6*100);
+    const bar=(id,h1,h2,row,bg,txt,fg)=>{ const b=h("div","pv-bar hide","<span>"+txt+"</span>"); b.id="pv-"+id; b.style.right=R(h1)+"%"; b.style.width=(R(h2)-R(h1))+"%"; b.style.top=(({0.9:1.8,2:4.8,3.1:7.8})[row]/1.15)+"em"; b.style.background=bg; if(fg) b.style.color=fg; tr.appendChild(b); };
+    const line=(id,hh,bg,txt)=>{ const l=h("div","pv-line hide"); l.id="pv-"+id; l.style.right=R(hh)+"%"; l.style.borderLeftColor=bg; const lb=h("div","lb",txt); lb.style.background=bg; l.appendChild(lb); tr.appendChild(l); };
+    bar("all",6.5,12,0.9,"#a78bfa","כל זמן המנחה · 5½ שעות");
+    bar("gd",6.5,9.5,0.9,C.gd,"מנחה גדולה · 3 שעות");
+    bar("kt",9.5,12,0.9,C.kt,"מנחה קטנה · 2½ שעות");
+    bar("h1",9.5,10.75,2,"#f9a8d4","1¼","#831843"); bar("h2",10.75,12,2,"#f9a8d4","1¼","#831843");
+    bar("t0",6.5,8.5,3.1,"#fde68a","קודם נדרים ונדבות · 2 שעות","#78350f");
+    bar("t1",8.5,9.5,3.1,"#b45309","שחיטה ← הקרבה");
+    bar("t2",9.5,12,2,"#fef3c7","מהקרבת התמיד: מנחה קטנה","#78350f");
+    line("l925",9.25,"#64748b","9¼ ?"); line("l1075",10.75,C.plag,"פלג = 10¾"); line("l65",6.5,"#b45309","6½: זמנו העיקרי של התמיד");
+    const x=h("div","pv-x hide","✗"); x.id="pv-x925"; x.style.right=R(9.25)+"%"; x.style.top="1.2em"; tr.appendChild(x);
+    const ax=h("div","pv-axis"); for(let k=6;k<=12;k++){ const t=h("div","pv-tick",(k===6?"חצות · 6":k===12?"שקיעה · 12":k)+'<small id="pvt'+k+'"></small>'); t.style.right=R(k)+"%"; ax.appendChild(t);} tr.appendChild(ax);
+    tr.style.height="14.4em";
+    const dots=$("pvDots"); dots.innerHTML=""; PV.forEach((p,i)=>{ const d=h("button","pv-dot",String(i+1)); d.onclick=()=>plagGo(i); dots.appendChild(d); });
+  }
+  function plagGo(i){
+    i=Math.max(0,Math.min(PV.length-1,i)); S.plagStep=i; const p=PV[i];
+    document.querySelectorAll("#pvTrack .pv-bar,#pvTrack .pv-line,#pvTrack .pv-x").forEach(e=>e.classList.toggle("hide",!p.show.includes(e.id.slice(3))));
+    for(let k=6;k<=12;k++){ const t=$("pvt"+k); if(t) t.textContent=hm(T(k)); }
+    $("pvExp").innerHTML=FR(p.exp); const pc=$("pvClock"); if(pc) pc.textContent=hm(T(10.75));
+    const sb=$("pvSrc"); sb.innerHTML="";
+    p.src.forEach(it=>{ const box=h("div","item "+it.c); box.appendChild(h("h3",null,'<span class="chip">'+CHIP[it.c]+"</span>"+it.h)); const q=h("div","q"); q.textContent="״"+it.q+"״"; box.appendChild(q); box.appendChild(h("div","s",it.s)); sb.appendChild(box); });
+    [...$("pvDots").children].forEach((d,j)=>{ d.classList.toggle("on",j===i); d.classList.toggle("done",j<i); });
+    $("pvPrev").disabled=i===0; $("pvNext").textContent=i===PV.length-1?"סיום ✓":"הבא ←";
+  }
+  function openPlag(){ closeInfo(); $("plag").classList.add("on"); plagGo(0); }
+  function closePlag(){ $("plag").classList.remove("on"); }
+
+  /* ================= calculator (independent of timeline) ================= */
+  const K={acc:null,op:null,disp:"0",fresh:true,expr:""}; let step=1, done=false, ex=null, wrong=0;
+  function parseT(v){ const m=String(v||"").trim().match(/^(\d{1,2}):(\d{2})$/); if(!m) return NaN; const a=+m[1],b=+m[2]; return (a>23||b>59)?NaN:a*60+b; }
+  function cCompute(){
+    const r=parseT($("cRise").value), st=parseT($("cSet").value);
+    if(isNaN(r)||isNaN(st)||st<=r) return null;
+    const day=st-r, H=Math.floor(day/60), M=day-H*60;
+    return {day,H,M,hp:H*60,hr:day/12};
+  }
+  function cInputsChanged(){
+    ex=cCompute(); $("cErr").classList.toggle("on",!ex);
+    $("cDay").innerHTML=ex?("אורך היום: <b>"+ex.H+" שעות ו־"+ex.M+" דקות</b>"):"אורך היום: —";
+    cReset();
+  }
+  function cCopy(){ $("cRise").value=hm(S.rise); $("cSet").value=hm(S.set); cInputsChanged(); }
+  function fmt(n){ if(!isFinite(n)) return "שגיאה"; const r=Math.round(n*1e8)/1e8; return String(r); }
+  function cRender(){ $("cDisp").textContent=K.disp; $("cExpr").textContent=K.expr; }
+  function cClear(){ K.acc=null;K.op=null;K.disp="0";K.fresh=true;K.expr=""; cRender(); }
+  const sym=o=>o==="*"?"×":o==="/"?"÷":o==="-"?"−":o;
+  function ap(a,o,b){ return o==="+"?a+b:o==="-"?a-b:o==="*"?a*b:o==="/"?(b===0?NaN:a/b):b; }
+  function key(k){
+    if(k==="C") return cClear();
+    if(k==="B"){ if(K.fresh) return; K.disp=K.disp.length>1?K.disp.slice(0,-1):"0"; if(K.disp==="0") K.fresh=true; return cRender(); }
+    if(/[0-9.]/.test(k)){ if(K.disp==="שגיאה") cClear();
+      if(k==="."){ if(K.fresh){K.disp="0.";K.fresh=false;} else if(!K.disp.includes(".")) K.disp+="."; }
+      else if(K.fresh||K.disp==="0"){ K.disp=k; K.fresh=false; } else if(K.disp.length<12) K.disp+=k;
+      return cRender(); }
+    const x=parseFloat(K.disp)||0;
+    if("+-*/".includes(k)){
+      if(K.op&&!K.fresh){ const r=ap(K.acc,K.op,x); K.acc=r; K.disp=fmt(r); watch(r,"op"); } else K.acc=x;
+      K.op=k; K.fresh=true; K.expr=fmt(K.acc)+" "+sym(k); return cRender(); }
+    if(k==="="){
+      if(K.op!=null){ const r=ap(K.acc,K.op,x); K.expr=fmt(K.acc)+" "+sym(K.op)+" "+fmt(x)+" ="; K.acc=r; K.disp=fmt(r); K.op=null; K.fresh=true; cRender(); watch(r,"eq"); }
+      else { K.fresh=true; cRender(); watch(x,"eq"); }
+    }
+  }
+  const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<=Math.max(0.0006,Math.abs(b)*1e-6);
+  function fbk(m,ok){ $("fb").textContent=m||""; $("fb").className="fb"+(ok?" ok":""); }
+  function mark(n,why){ $("st"+n).classList.remove("active"); $("st"+n).classList.add("done"); $("bd"+n).textContent="✔"; if(why){ $("wh"+n).textContent=why; $("wh"+n).style.display="block"; } }
+  function act(n){ step=n; [1,2,3].forEach(i=>{ if(!$("st"+i).classList.contains("done")) $("st"+i).classList.toggle("active",i===n); }); }
+  function cReset(){
+    done=false; step=1; wrong=0; cClear(); fbk("");
+    [1,2,3].forEach(i=>{ $("st"+i).classList.remove("done","active"); $("bd"+i).textContent=i; $("wh"+i).textContent=""; $("wh"+i).style.display=""; });
+    $("st1").classList.add("active"); $("res").classList.remove("on");
+    if(ex){ $("sb1").innerHTML='הקלידו: <span dir="ltr">'+ex.H+' × 60 =</span>';
+      $("sb2").innerHTML=ex.M?('המשיכו: <span dir="ltr">+ '+ex.M+' =</span>'):"אין דקות נוספות.";
+      $("sb3").innerHTML='ועכשיו: <span dir="ltr">÷ 12 =</span>'; }
+  }
+  function watch(n,src){
+    if(!ex||done||!isFinite(n)) return;
+    if(step===1&&near(n,ex.hp)){ mark(1,"יפה! "+ex.H+" שעות הן "+ex.hp+" דקות, כי בכל שעה יש 60 דקות."); fbk("כל הכבוד! ממשיכים לשלב 2.",true); act(2); wrong=0;
+      if(!ex.M){ mark(2,"אין דקות נוספות: ביום יש "+ex.day+" דקות."); act(3); } return; }
+    if(step===2&&near(n,ex.day)){ mark(2,"נכון! בין הנץ לשקיעה יש "+ex.day+" דקות."); fbk("מצוין! עכשיו מחלקים ל־12.",true); act(3); wrong=0; return; }
+    if(step===3&&near(n,ex.hr)){ mark(3,"חכמים חילקו כל יום ל־12 שעות, בין שהוא ארוך ובין שהוא קצר."); fbk("נהדר! זו שעה זמנית אחת.",true); result(); return; }
+    if(src==="eq"){ wrong++; fbk(wrong>1?"כמעט… בדקו איזו פעולה מבקש השלב המסומן בצהוב.":"זה עוד לא המספר של השלב הזה. נסו שוב.",false); }
+  }
+  function result(){
+    done=true; const mm=Math.floor(ex.hr+1e-9), ss=Math.round((ex.hr-mm)*60*100)/100;
+    $("rv").textContent=mm+" דקות"+(ss?" ו־"+ss+" שניות":"");
+    $("rs").textContent=(ss?("השארית "+fmt(ex.hr-mm)+" דקה × 60 = "+ss+" שניות. "):"")+"בדוגמה הזאת היום מחולק ל־12 חלקים שווים.";
+    const sc=Math.max(60,ex.hr); $("barZ").style.width=(ex.hr/sc*100)+"%"; $("barR").style.width=(60/sc*100)+"%";
+    $("barZl").textContent=mm+":"+pad(Math.round(ss));
+    const d=60-ex.hr, ad=Math.abs(d), dm=Math.floor(ad+1e-9), ds=Math.round((ad-dm)*60);
+    $("rd").textContent=Math.abs(d)<1/60?"בדיוק כמו שעה רגילה.":(d>0?"קצרה":"ארוכה")+" משעה רגילה ב־"+(dm?dm+" דק׳ ":"")+(ds?(dm?"ו־":"")+ds+" שנ׳":"")+(d>0?" (היום קצר מ־12 שעות).":" (היום ארוך מ־12 שעות).");
+    $("res").classList.add("on");
+  }
+  function hint(){ if(!ex) return; if(step===1) fbk("רמז: "+ex.H+" × 60",false); else if(step===2) fbk("רמז: הוסיפו "+ex.M+" ל־"+ex.hp,false); else fbk("רמז: "+ex.day+" ÷ 12",false); }
+  function solve(){ if(!ex) return; mark(1,ex.H+" × 60 = "+ex.hp); mark(2,ex.hp+" + "+ex.M+" = "+ex.day); mark(3,ex.day+" ÷ 12 = "+fmt(ex.hr)); fbk("זה הפתרון המלא.",true); result(); }
+  function openCalc(){ $("calcP").classList.add("on"); $("calcFab").classList.add("hide"); setTimeout(()=>$("calc").focus({preventScroll:true}),50); }
+  function closeCalc(){ bigCalc(false); $("calcP").classList.remove("on"); $("calcFab").classList.remove("hide"); }
+  function bigCalc(on){ $("calcP").classList.toggle("big",on); $("scrim").classList.toggle("on",on); $("cpBig").textContent=on?"⤡ הקטן":"⤢ הגדל"; $("cpBig").title=on?"הקטנה חזרה לצד":"הגדלה"; }
+
+  /* ================= mishnah panel ================= */
+  function buildMishna(){
+    const mp=$("mpanel"); mp.innerHTML="";
+    MCARDS.forEach((cd,ci)=>{
+      const fk=["sh","mn","ar","mu"][ci];
+      const card=h("div","mcard"+(cd.k==="ערבית"?" ar":"")); card.dataset.f=fk; card.tabIndex=0; card.setAttribute("role","button"); card.title="הצגת המחלוקת על הגרף";
+      card.onclick=()=>setFocus(S.focus===fk?null:fk); card.onkeydown=e=>{ if(e.target===card&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); card.onclick(); } };
+      card.appendChild(h("div","mk2",cd.k+' <span class="fchip">⇄ מחלוקת</span>'));
+      if(ci===0) card.appendChild(h("div","src2","משנה ברכות ד, א"));
+      cd.lines.forEach(ln=>{ const l=document.createElement("div"); l.className="mline";
+        ln.forEach(([t,who,g])=>{ if(!who){ l.appendChild(document.createTextNode(t)); return; }
+          const s=document.createElement("span"); s.className="ph "+who; s.textContent=t; s.tabIndex=0; s.setAttribute("role","button");
+          s.dataset.g=g; s.dataset.who=who; s.title="הצגה על הציר"; s.onclick=e=>{ e.stopPropagation(); phrase(s); };
+          s.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); phrase(s);} };
+          l.appendChild(s); });
+        card.appendChild(l); });
+      mp.appendChild(card);
+    });
+  }
+  let hlTimer=null;
+  function phrase(s){
+    const was=s.classList.contains("on");
+    document.querySelectorAll(".ph.on").forEach(x=>x.classList.remove("on"));
+    clearTimeout(hlTimer);
+    if(was){ S.hl=null; renderTL(); return; }
+    s.classList.add("on"); closePlag();
+    const who=s.dataset.who;
+    if(!S.focus && (who==="hach"||who==="ry") && S.tab!=="both" && S.tab!==who) setTab(who);
+    S.hl={r:HLR[s.dataset.g][who], who};
+    renderTL();
+    hlTimer=setTimeout(()=>{ S.hl=null; s.classList.remove("on"); renderTL(); },9000);
+  }
+  function setFocus(f){
+    S.focus=f||null; closePlag();
+    document.querySelectorAll(".mcard").forEach(c=>c.classList.toggle("focus",c.dataset.f===S.focus));
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",!S.focus&&x.dataset.tab===S.tab));
+    renderTL();
+  }
+  function setTab(t){ S.focus=null; document.querySelectorAll(".mcard").forEach(c=>c.classList.remove("focus")); S.tab=t; document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x.dataset.tab===t); x.setAttribute("aria-selected",x.dataset.tab===t);}); }
+
+  /* ================= wiring ================= */
+  function init(){
+    buildMishna();
+    buildPlag();
+    setDate(todayISO());
+    cCopy(); // example copied ONCE from the chosen day; afterwards fully independent
+    $("date").addEventListener("change",()=>{ if($("date").value) setDate($("date").value); });
+    const shift=n=>{ const [y,m,d]=S.iso.split("-").map(Number); const t=new Date(Date.UTC(y,m-1,d+n)); setDate(t.toISOString().slice(0,10)); };
+    $("prevDay").onclick=()=>shift(-1); $("nextDay").onclick=()=>shift(1); $("todayBtn").onclick=()=>setDate(todayISO());
+    document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); renderTL(); });
+    $("tl").addEventListener("click",e=>{
+      const mk=e.target.closest(".mk"); if(mk){ openInfo(+mk.dataset.o); return; }
+      const c=e.target.closest(".hcol"); if(c){ const i=+c.dataset.h; if(S.sel===i&&$("info").classList.contains("on")) closeInfo(); else openInfo(i); return; }
+      closeInfo();
+    });
+    $("tl").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const t=e.target.closest(".mk,.hcol"); if(t){ e.preventDefault(); openInfo(+(t.dataset.o||t.dataset.h)); } } });
+    $("infoClose").onclick=closeInfo; $("iPrev").onclick=()=>openInfo(Math.max(1,S.sel-1)); $("iNext").onclick=()=>openInfo(Math.min(13,S.sel+1));
+    $("plagBtn").onclick=()=>{ $("plag").classList.contains("on")?closePlag():openPlag(); };
+    $("pvClose").onclick=closePlag; $("pvPrev").onclick=()=>plagGo(S.plagStep-1); $("pvNext").onclick=()=>{ if(S.plagStep===PV.length-1) closePlag(); else plagGo(S.plagStep+1); };
+    $("calcFab").onclick=openCalc; $("cpClose").onclick=closeCalc; $("cpBig").onclick=()=>bigCalc(!$("calcP").classList.contains("big")); $("scrim").onclick=()=>bigCalc(false);
+    $("keys").addEventListener("click",e=>{ const b=e.target.closest(".k"); if(b){ key(b.dataset.k); } });
+    ["cRise","cSet"].forEach(id=>$(id).addEventListener("input",cInputsChanged));
+    $("cCopy").onclick=cCopy; $("hintBtn").onclick=hint; $("solveBtn").onclick=solve; $("resetBtn").onclick=cReset;
+    $("fsBtn").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{}); };
+    document.addEventListener("keydown",e=>{
+      const inField=e.target&&(e.target.tagName==="INPUT");
+      if(e.key==="Escape"){ if($("calcP").classList.contains("big")) bigCalc(false); else if($("plag").classList.contains("on")) closePlag(); else if($("info").classList.contains("on")) closeInfo(); else if($("calcP").classList.contains("on")) closeCalc(); return; }
+      if(inField) return;
+      if($("calcP").classList.contains("on")){
+        const map={"Enter":"=","=":"=","Backspace":"B","Delete":"C","c":"C","C":"C","x":"*","X":"*"};
+        const k=map[e.key]||e.key;
+        if(/^[0-9.+\-*/=CB]$/.test(k)){ e.preventDefault(); key(k); return; }
+      }
+      if($("info").classList.contains("on")){ if(e.key==="ArrowLeft") openInfo(Math.min(13,S.sel+1)); if(e.key==="ArrowRight") openInfo(Math.max(1,S.sel-1)); }
+      else if($("plag").classList.contains("on")){ if(e.key==="ArrowLeft") plagGo(S.plagStep+1); if(e.key==="ArrowRight") plagGo(S.plagStep-1); }
+    });
+    let rt=null; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(renderTL,60); });
+    document.addEventListener("fullscreenchange",()=>setTimeout(renderTL,80));
+    setInterval(()=>{ if(S.iso===todayISO()) renderTL(); },60000);
+    window.__app={S,setFocus,setDate,key,cCopy,openInfo,openPlag,plagGo,openCalc,bigCalc,closeCalc,T,hm};
+  }
+  init();
+
+})();</script></body></html>
