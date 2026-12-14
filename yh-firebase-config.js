@@ -8,4 +8,4 @@ window.YH_FIREBASE_CONFIG = {
   messagingSenderId: "1017881958435",
   appId: "1:1017881958435:web:0a9a1d1fb4f28f4042b996"
 };
-window.YH_STORAGE_ENABLED = false;
+window.YH_STORAGE_ENABLED = true;
