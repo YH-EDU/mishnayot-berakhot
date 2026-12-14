@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>משניות ברכות · משנה סדורה ומשנת חיים</title>
+  <link rel="icon" href="logo-white.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -546,7 +547,7 @@
       font: inherit;
     }
     .save-ok { font-weight: 700; color: #1e3a5f; }
-    .save-box:empty, .kind-pick[hidden] { display: none; }
+    .save-box:empty, .kind-pick[hidden], .yt-row[hidden], .add-hint[hidden], .dropzone[hidden] { display: none !important; }
     .kind-pick {
       display: flex;
       flex-wrap: wrap;
@@ -932,98 +933,19 @@
       <h2>משניות ברכות</h2>
       <div class="login-panel" id="panelLogin">
         <p class="login-sub">כניסת מורה</p>
-        <div class="form-group">
-          <label for="loginUser">שם משתמש</label>
-          <input id="loginUser" type="text" dir="ltr" autocomplete="username" placeholder="Username" />
-        </div>
-        <div class="form-group">
-          <label for="loginPin">סיסמה</label>
-          <input id="loginPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" />
-        </div>
         <p class="login-err" id="loginErr"></p>
-        <button type="button" class="primary-btn" id="loginGo">כניסה</button>
-        <div class="login-links">
-          <button type="button" id="openRegister">מורה חדש? הירשם</button>
-          <button type="button" id="openForgotUser">שחזור שם משתמש</button>
-          <button type="button" id="openForgotPin">שחזור סיסמה</button>
-        </div>
-      </div>
-      <div class="login-panel" id="panelRegister" hidden>
-        <p class="login-sub">הרשמת מורה</p>
-        <div class="form-group"><label for="regName">שם מלא</label><input id="regName" type="text" autocomplete="off" /></div>
-        <div class="form-group"><label for="regUser">שם משתמש באנגלית</label><input id="regUser" type="text" dir="ltr" autocomplete="off" /></div>
-        <div class="form-group"><label for="regPin">סיסמה בת 4 ספרות</label><input id="regPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="new-password" /></div>
-        <div class="form-group"><label for="regQuestion">שאלת שחזור</label><select id="regQuestion"></select></div>
-        <div class="form-group"><label for="regAnswer">תשובה</label><input id="regAnswer" type="text" autocomplete="off" /></div>
-        <p class="login-err" id="regErr"></p>
-        <button type="button" class="primary-btn" id="regGo">הירשם</button>
-        <div class="login-links"><button type="button" id="regBack">חזרה לכניסה</button></div>
-      </div>
-      <div class="login-panel" id="panelForgotUser" hidden>
-        <p class="login-sub">שחזור שם משתמש</p>
-        <div class="form-group"><label for="fuName">שם מלא</label><input id="fuName" type="text" autocomplete="off" /></div>
-        <div class="form-group"><label for="fuAnswer">או תשובת השחזור</label><input id="fuAnswer" type="text" autocomplete="off" /></div>
-        <p class="login-err" id="fuErr"></p>
-        <p class="login-ok" id="fuOk"></p>
-        <button type="button" class="primary-btn" id="fuGo">חפש</button>
-        <div class="login-links"><button type="button" id="fuBack">חזרה לכניסה</button></div>
-      </div>
-      <div class="login-panel" id="panelForgotPin" hidden>
-        <p class="login-sub">שחזור סיסמה</p>
-        <div class="form-group"><label for="fpUser">שם משתמש</label><input id="fpUser" type="text" dir="ltr" autocomplete="off" /></div>
-        <button type="button" class="ghost-btn" id="fpLoadQ" style="color:#1c140c;border-color:#c9a227;margin-bottom:10px">הצג שאלת שחזור</button>
-        <p id="fpQuestion" style="margin:0 0 10px;font-weight:700;text-align:right"></p>
-        <div class="form-group"><label for="fpAnswer">תשובה</label><input id="fpAnswer" type="text" autocomplete="off" /></div>
-        <div class="form-group"><label for="fpPin">סיסמה חדשה</label><input id="fpPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="new-password" /></div>
-        <p class="login-err" id="fpErr"></p>
-        <p class="login-ok" id="fpOk"></p>
-        <button type="button" class="primary-btn" id="fpGo">עדכן סיסמה</button>
-        <div class="login-links"><button type="button" id="fpBack">חזרה לכניסה</button></div>
+        <button type="button" class="primary-btn" id="loginGo">כניסה עם Google</button>
       </div>
     </div>
   </div>
   <div class="admin-gate" id="adminGate">
     <div class="admin-shell">
-      <div id="adminLoginBox">
-        <div class="admin-head">
-          <h2>כניסת מנהל</h2>
-          <button type="button" class="ghost-btn close-x" id="adminCancel" style="color:#1c140c;border-color:#c9a227" title="סגור" aria-label="סגור">×</button>
-        </div>
-        <div class="admin-section">
-          <div class="form-group" style="margin:0 0 10px;text-align:right">
-            <label for="adminUser">שם משתמש</label>
-            <input id="adminUser" type="text" dir="ltr" autocomplete="off" />
-          </div>
-          <div class="form-group" style="margin:0 0 10px;text-align:right">
-            <label for="adminPin">סיסמה</label>
-            <input id="adminPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="off" />
-          </div>
-          <p class="login-err" id="adminErr"></p>
-          <button type="button" class="primary-btn" id="adminGo" style="width:100%">כניסה לניהול</button>
-        </div>
+      <div class="admin-head">
+        <h2>פאנל ניהול</h2>
+        <button type="button" class="ghost-btn close-x" id="adminClose" style="color:#1c140c;border-color:#c9a227;background:#fff8dc" title="סגור" aria-label="סגור">×</button>
       </div>
-      <div id="adminManageBox" hidden>
-        <div class="admin-head">
-          <h2>פאנל ניהול</h2>
-          <button type="button" class="ghost-btn close-x" id="adminClose" style="color:#1c140c;border-color:#c9a227;background:#fff8dc" title="סגור" aria-label="סגור">×</button>
-        </div>
-        <div class="admin-section">
-          <h3>פרטי מנהל מערכת</h3>
-          <input id="adminNewUser" type="text" dir="ltr" autocomplete="off" placeholder="שם משתמש מנהל" />
-          <input id="adminNewPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="סיסמה חדשה 4 ספרות" />
-          <button type="button" class="ghost-btn" id="adminSaveAuth" style="color:#1c140c;border-color:#c9a227;background:#fff8dc">שמור פרטי מנהל</button>
-        </div>
-        <div class="admin-section">
-          <h3>הוספת מורה</h3>
-          <input id="newName" type="text" autocomplete="off" placeholder="שם מלא" />
-          <input id="newUser" type="text" dir="ltr" autocomplete="off" placeholder="username באנגלית" />
-          <input id="newPin" type="password" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="סיסמה 4 ספרות" />
-          <button type="button" class="ghost-btn" id="addUserBtn" style="color:#1c140c;border-color:#c9a227;background:#fff8dc">הוסף מורה</button>
-        </div>
-        <div class="admin-section">
-          <h3>מורים רשומים</h3>
-          <div class="user-list" id="userList"></div>
-        </div>
+      <div class="admin-section">
+        <p style="margin:0;font-weight:700">החשבון הזה מוגדר כמנהל.</p>
       </div>
     </div>
   </div>
@@ -1113,7 +1035,7 @@
         <button type="button" class="ghost-btn close-x" id="aidsClose" style="color:#1c140c;border-color:#c9a227;background:#fff8dc" title="סגור" aria-label="סגור">×</button>
       </div>
       <div class="save-box" id="saveBox"></div>
-      <div class="yt-row">
+      <div class="yt-row" id="ytRow">
         <input id="ytUrl" type="url" placeholder="קישור יוטיוב" />
         <button type="button" class="ghost-btn" id="ytAdd" style="color:#1c140c;border-color:#c9a227;background:#fff8dc">הוסף</button>
       </div>
@@ -1127,7 +1049,7 @@
         <input id="lomdaUrl" type="url" dir="ltr" placeholder="קישור ללומדה, אם יש" />
         <button type="button" class="ghost-btn" id="lomdaAdd" style="color:#1c140c;border-color:#c9a227;background:#fff8dc">הוסף לומדה</button>
       </div>
-      <p class="add-hint">אפשר גם לגרור קובץ HTML או ZIP של לומדה לתיבה למטה.</p>
+      <p class="add-hint" id="addHint">אפשר גם לגרור קובץ HTML או ZIP של לומדה לתיבה למטה.</p>
       <div class="dropzone" id="dropzone">גררו לכאן קובץ
         <input type="file" id="aidFiles" accept="image/*,video/*,application/pdf,.pdf,text/html,.html,.htm,.zip,application/zip" multiple hidden />
       </div>
@@ -1184,7 +1106,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="store.js"></script>
-  <script src="accounts.js"></script>
+  <script src="yh-firebase-config.js"></script>
+  <script src="yh-auth.js"></script>
   <script src="quiz.js"></script>
   <script src="vendor/pdfjs/pdf.min.js"></script>
   <script src="pdf-sheets.js?v=20261109"></script>
@@ -1827,6 +1750,8 @@
       "לומדה": "לומדות"
     };
     function kindOf(row) {
+      if (row && row.type === "quote") return "ציטוט";
+      if (row && row.type === "html") return row.kind || "עזר";
       if (row && (row.type === "link" || row.kind === "קישור לאתר")) return "קישור לאתר";
       if (row && (row.type === "lomda" || row.kind === "לומדה" || row.role === "לומדות")) return "לומדה";
       if (row && row.kind) return row.kind;
@@ -1837,7 +1762,7 @@
     }
     function isWorksheetAid(row) {
       if (!row) return false;
-      if (row.type === "youtube" || row.type === "video" || row.type === "quote" || row.type === "link" || row.type === "lomda") return false;
+      if (row.type === "youtube" || row.type === "video" || row.type === "quote" || row.type === "link" || row.type === "lomda" || row.type === "html") return false;
       return kindOf(row) === "דף עבודה";
     }
     function isPrintableAid(row) { return isWorksheetAid(row); }
@@ -1957,16 +1882,25 @@
       if (page) page.style.transform = "scale(" + aidZoom + ")";
       document.getElementById("aidZoomReadout").textContent = Math.round(aidZoom * 100) + "%";
     }
-    function materialsUrl() {
-      var item = current();
-      return "/api/materials?perek=" + item.perek + "&mish=" + item.mish;
-    }
     function closeAidShow() {
       var stage = document.getElementById("aidShowStage");
       stage.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (e) {} });
       stage.innerHTML = "";
       document.getElementById("aidShow").classList.remove("is-open");
     }
+    window.addEventListener("message", function (event) {
+      if (!event.data || event.data.type !== "aid-html-close") return;
+      var frames = document.querySelectorAll("iframe");
+      var ok = false;
+      var i;
+      for (i = 0; i < frames.length; i++) {
+        try {
+          if (frames[i].contentWindow && event.source === frames[i].contentWindow) { ok = true; break; }
+        } catch (e) {}
+      }
+      if (!ok) return;
+      if (document.getElementById("aidShow").classList.contains("is-open")) closeAidShow();
+    });
     function showPdfFrame(row) {
       pageEl.innerHTML = '<iframe class="aid-pdf-frame" title="דף עבודה" src="' + String(row.file).replace(/"/g, "") + '#navpanes=0"></iframe>';
     }
@@ -2266,6 +2200,7 @@
       return true;
     }
     function addUrlAid(type, titleSel, urlSel) {
+      if (!isOwner()) return;
       var user = currentUser();
       if (!user) {
         showToast("צריך להתחבר כמורה");
@@ -2279,36 +2214,67 @@
       var title = String(document.getElementById(titleSel).value || "").trim() || urlHost(url) || (type === "lomda" ? "לומדה" : "קישור");
       var here = current();
       var item = {
-        id: type + "-" + user + "-" + Date.now(),
-        username: user,
         name: title,
         role: type === "lomda" ? "לומדות" : "עזרים",
         kind: type === "lomda" ? "לומדה" : "קישור לאתר",
         type: type,
         url: url,
         perek: here.perek,
-        mish: here.mish,
-        personal: true
+        mish: here.mish
       };
-      writeLocalLinks(readLocalLinks().concat([item]));
-      document.getElementById(urlSel).value = "";
-      document.getElementById(titleSel).value = "";
-      sessionItems.push(item);
-      var save = window.BerakhotAccounts ? BerakhotAccounts.saveFile(item) : Promise.resolve();
-      save.then(function () {
-        if (isAdmin() && window.BerakhotStore && BerakhotStore.canSave() && BerakhotStore.addUrlItem) {
-          return BerakhotStore.addUrlItem(here.perek, url, title, here.mish, type).catch(function () {});
-        }
-      }).then(function () {
+      YHAccounts.addAid("berakhot", item).then(function (saved) {
+        document.getElementById(urlSel).value = "";
+        document.getElementById(titleSel).value = "";
+        if (saved) sessionItems.push(saved);
         showToast("נשמר");
         renderAids();
       }).catch(function () {
-        showToast("נשמר במכשיר");
-        renderAids();
+        showToast("השמירה נכשלה");
       });
     }
 
+    function isPersonalHtml(row) {
+      if (!row || !(row.personal || row.fromCloud || row.browserOnly || row.legacy)) return false;
+      return !!(row.html || row.type === "html");
+    }
+    function showAidStage() {
+      document.getElementById("aidsOverlay").classList.remove("is-open");
+      document.getElementById("aidShow").classList.add("is-open");
+    }
+    function openPersonalHtml(row) {
+      if (!isPersonalHtml(row)) return false;
+      if (!row.html && !row.file) return false;
+      var stage = document.getElementById("aidShowStage");
+      document.getElementById("aidShowTitle").textContent = row.name || "עזר";
+      stage.innerHTML = "";
+      var frame = document.createElement("iframe");
+      frame.className = "lomda-frame";
+      frame.title = row.name || "עזר";
+      frame.setAttribute("sandbox", "allow-scripts");
+      if (row.html) frame.srcdoc = row.html;
+      else frame.src = row.file;
+      stage.appendChild(frame);
+      showAidStage();
+      return true;
+    }
+    function openQuote(row) {
+      if (!row || row.type !== "quote") return false;
+      var stage = document.getElementById("aidShowStage");
+      document.getElementById("aidShowTitle").textContent = row.name || "ציטוט";
+      stage.innerHTML = "";
+      var board = document.createElement("div");
+      board.style.cssText = "max-width:860px;margin:24px auto;padding:8px 12px;direction:rtl;text-align:right;";
+      var body = document.createElement("p");
+      body.style.cssText = "margin:0;white-space:pre-wrap;font:700 1.45rem 'Frank Ruhl Libre',serif;line-height:1.7;color:#1c140c;";
+      body.textContent = row.text || "";
+      board.appendChild(body);
+      stage.appendChild(board);
+      showAidStage();
+      return true;
+    }
     function openAid(row) {
+      if (openPersonalHtml(row)) return;
+      if (openQuote(row)) return;
       if (openAidLinkOrLomda(row)) return;
       if (row.type !== "youtube" && row.type !== "video") {
         showAidPages(row);
@@ -2342,191 +2308,78 @@
     function setAidRole(role) {
       aidRole = role;
     }
+    var appEntered = false;
     function currentUser() {
-      return window.BerakhotAccounts ? BerakhotAccounts.session() : "";
+      var u = window.YHAccounts && YHAccounts.user();
+      return u && u.uid ? u.uid : "";
     }
     function isAdmin() {
-      return !!(window.BerakhotAccounts && BerakhotAccounts.isAdmin(currentUser()));
+      return !!(window.YHAccounts && YHAccounts.isAdmin());
     }
-    function ytStorageKey() {
-      return "berakhot-yt-" + (currentUser() || "guest");
+    function isOwner() {
+      return !!(window.YHAccounts && YHAccounts.isOwner());
     }
-    function hydratePersonal(row) {
-      var out = {};
-      Object.keys(row || {}).forEach(function (k) { out[k] = row[k]; });
-      if (row.pages && row.pages.length && typeof row.pages[0] !== "string") {
-        out.pages = row.pages.map(function (blob) { return URL.createObjectURL(blob); });
-      }
-      if (row.fileBlob instanceof Blob) {
-        out.file = URL.createObjectURL(row.fileBlob);
-      }
-      out.personal = true;
-      return out;
-    }
-    function fillQuestionSelect(sel) {
-      if (!sel) return;
-      sel.innerHTML = "";
-      BerakhotAccounts.QUESTIONS.forEach(function (q) {
-        var opt = document.createElement("option");
-        opt.value = q;
-        opt.textContent = q;
-        sel.appendChild(opt);
+    function syncOwnerControls() {
+      var owner = isOwner();
+      ["ytRow", "siteRow", "lomdaRow", "addHint", "dropzone"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = !owner;
       });
-    }
-    function showAuthPanel(id) {
-      ["panelLogin", "panelRegister", "panelForgotUser", "panelForgotPin"].forEach(function (name) {
-        var el = document.getElementById(name);
-        if (el) el.hidden = name !== id;
-      });
-    }
-    function enterApp(name, pin) {
-      if (BerakhotAccounts.isAdmin(name)) {
-        showToast("המנהל נכנס רק מאייקון המפתח");
-        return;
+      if (!owner) {
+        var pick = document.getElementById("kindPick");
+        if (pick) pick.hidden = true;
       }
-      sessionItems = [];
-      BerakhotAccounts.setSession(name);
-      BerakhotAccounts.setRemember(name, pin);
+    }
+    function enterApp() {
+      var u = window.YHAccounts && YHAccounts.user();
+      if (!u) { showLogin(); return; }
+      if (!appEntered) sessionItems = [];
+      appEntered = true;
       document.getElementById("loginGate").classList.remove("is-open");
-      document.getElementById("loginErr").textContent = "";
-      document.getElementById("loginPin").value = "";
-      var user = BerakhotAccounts.getUser(name);
-      document.getElementById("userChip").textContent = (user && user.name) ? user.name : name;
-      if (window.BerakhotQuiz) BerakhotQuiz.onAuthChange();
-      if (window.PageNotes) PageNotes.onAuthChange();
-    }
-    function showLogin(clearSession) {
-      sessionItems = [];
-      if (clearSession && window.BerakhotAccounts) BerakhotAccounts.setSession("");
-      document.getElementById("loginGate").classList.add("is-open");
-      document.getElementById("loginErr").textContent = "";
-      document.getElementById("loginPin").value = "";
-      var mem = BerakhotAccounts.remember();
-      if (mem && mem.username && !BerakhotAccounts.isAdmin(mem.username)) {
-        document.getElementById("loginUser").value = mem.username;
-      } else {
-        document.getElementById("loginUser").value = "";
-      }
-      showAuthPanel("panelLogin");
-      if (window.BerakhotQuiz) BerakhotQuiz.onAuthChange();
-      if (window.PageNotes) PageNotes.onAuthChange();
-    }
-    function tryTeacherLogin() {
-      var name = document.getElementById("loginUser").value.trim();
-      var pin = document.getElementById("loginPin").value.trim();
       var err = document.getElementById("loginErr");
-      if (!BerakhotAccounts.validUser(name)) {
-        err.textContent = "שם משתמש באנגלית";
-        return false;
-      }
-      if (!BerakhotAccounts.validPin(pin)) {
-        err.textContent = "סיסמה בת 4 ספרות";
-        return false;
-      }
-      if (BerakhotAccounts.isAdmin(name)) {
-        err.textContent = "כניסת מנהל רק מאייקון המפתח";
-        return false;
-      }
-      var user = BerakhotAccounts.findUser(name, pin);
-      if (!user || user.admin) {
-        err.textContent = "שם משתמש או סיסמה שגויים";
-        document.getElementById("loginPin").value = "";
-        return false;
-      }
-      enterApp(user.username, pin);
-      return true;
+      if (err) err.textContent = "";
+      document.getElementById("userChip").textContent = u.name || u.email || "";
+      syncOwnerControls();
+      if (window.BerakhotQuiz) BerakhotQuiz.onAuthChange();
+      if (window.PageNotes) PageNotes.onAuthChange();
     }
-    function renderUserList() {
-      var list = document.getElementById("userList");
-      list.innerHTML = "";
-      var teachers = BerakhotAccounts.teachers();
-      if (!teachers.length) {
-        list.innerHTML = "<p style='margin:0;opacity:.7'>אין מורים רשומים עדיין.</p>";
-        return;
-      }
-      teachers.forEach(function (user) {
-        var row = document.createElement("div");
-        row.className = "user-row";
-        var label = document.createElement("span");
-        label.appendChild(document.createTextNode((user.name || "") + " "));
-        var meta = document.createElement("span");
-        meta.className = "user-meta";
-        meta.dir = "ltr";
-        meta.textContent = user.username;
-        label.appendChild(meta);
-        row.appendChild(label);
-        var tools = document.createElement("div");
-        tools.className = "admin-tools";
-        var reset = document.createElement("button");
-        reset.type = "button";
-        reset.className = "ghost-btn";
-        reset.style.cssText = "color:#1c140c;border-color:#c9a227";
-        reset.textContent = "אפס סיסמה";
-        reset.onclick = function () {
-          var pin = prompt("סיסמה חדשה בת 4 ספרות עבור " + (user.name || user.username));
-          if (!pin) return;
-          try {
-            BerakhotAccounts.resetPin(user.username, pin);
-            showToast("הסיסמה עודכנה");
-          } catch (err) {
-            showToast("סיסמה חייבת להיות 4 ספרות");
-          }
-        };
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "ghost-btn";
-        del.style.cssText = "color:#8a1c1c;border-color:#c9a227";
-        del.textContent = "מחק";
-        del.onclick = function () {
-          if (!confirm("למחוק את המורה " + (user.name || user.username) + "?")) return;
-          BerakhotAccounts.removeUser(user.username);
-          renderUserList();
-        };
-        tools.appendChild(reset);
-        tools.appendChild(del);
-        row.appendChild(tools);
-        list.appendChild(row);
-      });
-    }
-    function showAdminManage() {
+    function showLogin() {
+      appEntered = false;
+      sessionItems = [];
       document.getElementById("loginGate").classList.add("is-open");
-      document.getElementById("adminLoginBox").hidden = true;
-      document.getElementById("adminManageBox").hidden = false;
-      document.getElementById("adminErr").textContent = "";
-      document.getElementById("adminNewUser").value = BerakhotAccounts.ADMIN_USER;
-      document.getElementById("adminNewPin").value = "";
-      renderUserList();
+      var err = document.getElementById("loginErr");
+      if (err) err.textContent = "";
+      syncOwnerControls();
+      if (window.BerakhotQuiz) BerakhotQuiz.onAuthChange();
+      if (window.PageNotes) PageNotes.onAuthChange();
+    }
+    function enterOffline() {
+      appEntered = true;
+      sessionItems = [];
+      document.getElementById("loginGate").classList.remove("is-open");
+      document.getElementById("userChip").textContent = "מצב לא מקוון";
+      syncOwnerControls();
+      if (window.BerakhotQuiz) BerakhotQuiz.onAuthChange();
+      if (window.PageNotes) PageNotes.onAuthChange();
+    }
+    function applyAuthView() {
+      if (!window.YHAccounts) { showLogin(); return; }
+      if (YHAccounts.user()) enterApp();
+      else if (YHAccounts.offline()) enterOffline();
+      else showLogin();
     }
     function closeAdmin() {
       document.getElementById("adminGate").classList.remove("is-open");
-      document.getElementById("adminLoginBox").hidden = false;
-      document.getElementById("adminManageBox").hidden = true;
-      document.getElementById("adminErr").textContent = "";
-      document.getElementById("adminUser").value = "";
-      document.getElementById("adminPin").value = "";
-    }
-    function unlockAdmin(name, pin) {
-      var user = BerakhotAccounts.findUser(name, pin);
-      if (!user || !user.admin) return false;
-      BerakhotAccounts.setAdminRemember(user.username, pin);
-      BerakhotAccounts.setSession("");
-      document.getElementById("userChip").textContent = "";
-      showAdminManage();
-      return true;
     }
     function openAdmin() {
+      if (!isAdmin()) return;
       document.getElementById("adminGate").classList.add("is-open");
-      document.getElementById("adminUser").value = "";
-      document.getElementById("adminPin").value = "";
-      document.getElementById("adminErr").textContent = "";
-      document.getElementById("adminLoginBox").hidden = false;
-      document.getElementById("adminManageBox").hidden = true;
     }
     function renderSaveBox() {
       var box = document.getElementById("saveBox");
       if (!box) return;
       box.innerHTML = "";
-      if (!isAdmin()) return;
+      if (!isOwner()) return;
       if (window.BerakhotStore && BerakhotStore.canSave()) {
         var ok = document.createElement("span");
         ok.className = "save-ok";
@@ -2578,14 +2431,9 @@
       }
       return "";
     }
-    function readLocalLinks() {
-      try { return JSON.parse(localStorage.getItem(ytStorageKey()) || "[]"); } catch (e) { return []; }
-    }
     var sessionItems = [];
-    function writeLocalLinks(list) {
-      try { localStorage.setItem(ytStorageKey(), JSON.stringify(list)); } catch (e) {}
-    }
     function addYoutubeLink(url) {
+      if (!isOwner()) return;
       var user = currentUser();
       if (!user) {
         showToast("צריך להתחבר כמורה");
@@ -2597,13 +2445,7 @@
         return;
       }
       var here = current();
-      if (readLocalLinks().some(function (row) { return row.youtubeId === vid && belongsToCurrent(row); })) {
-        showToast("הסרטון כבר שמור למשנה הזו");
-        return;
-      }
       var item = {
-        id: "yt-" + vid + "-" + Date.now(),
-        username: user,
         name: "סרטון יוטיוב",
         role: "סרטונים",
         kind: "סרטון",
@@ -2611,22 +2453,24 @@
         youtubeId: vid,
         url: "https://www.youtube.com/watch?v=" + vid,
         perek: here.perek,
-        mish: here.mish,
-        personal: true
+        mish: here.mish
       };
-      writeLocalLinks(readLocalLinks().concat([item]));
-      document.getElementById("ytUrl").value = "";
-      function finish() {
-        showToast("נשמר");
-        openAid(item);
-      }
-      sessionItems.push(item);
-      var save = window.BerakhotAccounts ? BerakhotAccounts.saveFile(item) : Promise.resolve();
-      save.then(function () {
-        if (isAdmin() && window.BerakhotStore && BerakhotStore.canSave()) {
-          return BerakhotStore.addYoutube(here.perek, vid, item.name, here.mish).catch(function () {});
+      YHAccounts.listAids("berakhot", { perek: here.perek, mish: here.mish }).then(function (rows) {
+        var dup = (rows || []).some(function (row) { return row.youtubeId === vid; }) || sessionItems.some(function (row) { return row.youtubeId === vid && belongsToCurrent(row); });
+        if (dup) {
+          showToast("הסרטון כבר שמור למשנה הזו");
+          return;
         }
-      }).then(finish).catch(finish);
+        return YHAccounts.addAid("berakhot", item).then(function (saved) {
+          document.getElementById("ytUrl").value = "";
+          if (saved) {
+            sessionItems.push(saved);
+            showToast("נשמר");
+            openAid(saved);
+          }
+          renderAids();
+        });
+      }).catch(function () { showToast("השמירה נכשלה"); });
     }
     function belongsToCurrent(row) {
       var here = current();
@@ -2637,40 +2481,32 @@
     }
     function loadMaterials() {
       var here = current();
-      var user = currentUser();
-      function withLocal(items) {
+      function finish(items) {
         items = items ? items.slice().filter(belongsToCurrent) : [];
         function mergeRow(row) {
           if (!belongsToCurrent(row)) return;
-          if (items.some(function (x) { return (x.id && x.id === row.id) || (x.youtubeId && x.youtubeId === row.youtubeId); })) return;
+          if (items.some(function (x) { return (x.id && x.id === row.id) || (x.youtubeId && row.youtubeId && x.youtubeId === row.youtubeId); })) return;
           items.push(row);
         }
-        sessionItems.concat(readLocalLinks()).forEach(mergeRow);
+        sessionItems.forEach(mergeRow);
         items.forEach(function (row) {
           if (row.pages) row.pages = row.pages.map(function (src) { return typeof src === "string" ? asset(src) : src; });
           if (row.file && typeof row.file === "string") row.file = asset(row.file);
         });
-        if (!window.BerakhotAccounts || !user) return Promise.resolve({ items: items });
-        return BerakhotAccounts.userFiles(user).then(function (personal) {
-          personal.forEach(function (row) { mergeRow(hydratePersonal(row)); });
+        var listed = window.YHAccounts ? YHAccounts.listAids("berakhot", { perek: here.perek, mish: here.mish }) : Promise.resolve([]);
+        return listed.then(function (personal) {
+          (personal || []).forEach(mergeRow);
           return { items: items };
         }).catch(function () { return { items: items }; });
       }
-      return fetch(materialsUrl()).then(function (res) {
-        if (!res.ok) throw new Error("api");
+      var registry = asset("חומרים/רישום.json");
+      var url = registry + (registry.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now();
+      return fetch(url, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) throw new Error("registry");
         return res.json();
-      }).catch(function () {
-        return fetch(asset("חומרים/רישום.json")).then(function (res) {
-          if (!res.ok) throw new Error("registry");
-          return res.json();
-        }).then(function (data) {
-          return { items: (data.items || []).filter(belongsToCurrent) };
-        });
       }).then(function (data) {
-        return withLocal(data && data.items);
-      }).catch(function () {
-        return withLocal([]);
-      });
+        return finish((data && data.items) || []);
+      }).catch(function () { return finish([]); });
     }
     function renderAids() {
       var grid = document.getElementById("aidsGrid");
@@ -2729,35 +2565,38 @@
           badge.textContent = kindOf(row);
           cap.appendChild(badge);
           cap.appendChild(document.createTextNode(row.name || ""));
-          var del = document.createElement("button");
-          del.className = "aid-del";
-          del.type = "button";
-          del.textContent = "×";
-          del.onclick = function (e) {
-            e.stopPropagation();
-            var done = function () { renderAids(); };
-            if (row.youtubeId || row.type === "link" || row.type === "lomda") {
-              writeLocalLinks(readLocalLinks().filter(function (x) { return x.id !== row.id && !(row.youtubeId && x.youtubeId === row.youtubeId); }));
-            }
-            if (row.personal || (row.username && row.username === currentUser())) {
-              if (window.BerakhotAccounts) {
-                BerakhotAccounts.deleteFile(row.id).then(done).catch(done);
-              } else {
-                done();
+          if (row.browserOnly) {
+            var note = document.createElement("span");
+            note.className = "aid-kind";
+            note.textContent = "רק בדפדפן הזה";
+            cap.appendChild(document.createTextNode(" "));
+            cap.appendChild(note);
+          }
+          if (isOwner()) {
+            var del = document.createElement("button");
+            del.className = "aid-del";
+            del.type = "button";
+            del.textContent = "×";
+            del.onclick = function (e) {
+              e.stopPropagation();
+              var done = function () { renderAids(); };
+              if (row.fromCloud || row.personal || row.browserOnly || row.legacy) {
+                if (window.YHAccounts) YHAccounts.deleteAid(row.id, row.creatorUid).then(done).catch(done);
+                else done();
+                return;
               }
-              return;
-            }
-            if (isAdmin() && window.BerakhotStore && BerakhotStore.canSave()) {
-              BerakhotStore.removeItem(row).then(done).catch(function () {
-                showToast("המחיקה מהאתר נכשלה");
-                done();
-              });
-              return;
-            }
-            showToast("אפשר למחוק רק עזרים שהוספתם");
-          };
+              if (window.BerakhotStore && BerakhotStore.canSave()) {
+                BerakhotStore.removeItem(row).then(done).catch(function () {
+                  showToast("המחיקה מהאתר נכשלה");
+                  done();
+                });
+                return;
+              }
+              showToast("אפשר למחוק רק עזרים שהוספתם");
+            };
+            card.appendChild(del);
+          }
           card.appendChild(cap);
-          card.appendChild(del);
           card.onclick = function () { openAid(row); };
           grid.appendChild(card);
         });
@@ -2775,6 +2614,7 @@
       return type === "text/html" || type.indexOf("zip") !== -1 || /\.(html?|zip)$/i.test(name);
     }
     function askKind(files) {
+      if (!isOwner()) return;
       var list = Array.from(files || []).filter(function (f) {
         var type = (f.type || "").toLowerCase();
         var name = (f.name || "").toLowerCase();
@@ -2788,6 +2628,7 @@
       document.getElementById("kindPick").hidden = false;
     }
     function addFiles(files, kind) {
+      if (!isOwner()) return;
       var item = current();
       var user = currentUser();
       if (!user) {
@@ -2801,40 +2642,29 @@
       }
       aidRole = KIND_ROLE[kind];
       var chain = Promise.resolve();
+      var anyLocal = false;
       list.forEach(function (file) {
         chain = chain.then(function () {
           if (kind !== "לומדה" && isLomdaFile(file)) {
             return Promise.reject(new Error("pick-lomda"));
           }
-          return BerakhotAccounts.fileToPages(file, kind === "לומדה" ? { lomda: true } : null).then(function (parsed) {
-            var typ = kind === "לומדה" ? "lomda" : (parsed.type === "video" ? "video" : (parsed.type === "pdf" ? "pdf" : (parsed.type === "pages" ? "pages" : "file")));
-            var row = {
-              id: "u-" + user + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-              username: user,
-              name: file.name,
-              role: aidRole,
-              kind: kind,
-              type: typ,
-              perek: item.perek,
-              mish: item.mish,
-              pages: parsed.pages,
-              fileBlob: parsed.fileBlob,
-              personal: true
-            };
-            return BerakhotAccounts.saveFile(row).then(function () {
-              if (isAdmin() && window.BerakhotStore && BerakhotStore.canSave()) {
-                return BerakhotStore.uploadFile(item.perek, aidRole, file, item.mish, { kind: kind }).then(function (saved) {
-                  if (saved) sessionItems.push(saved);
-                }).catch(function () {});
-              }
-            });
+          return YHAccounts.addAid("berakhot", {
+            name: file.name,
+            role: aidRole,
+            kind: kind,
+            type: kind === "לומדה" ? "lomda" : "file",
+            perek: item.perek,
+            mish: item.mish
+          }, file).then(function (saved) {
+            if (saved && saved.browserOnly) anyLocal = true;
+            if (saved) sessionItems.push(saved);
           });
         });
       });
       chain.then(function () {
         hideKindPick();
         renderAids();
-        showToast("נשמר");
+        showToast(anyLocal ? "העלאת קבצים תופעל בקרוב" : "נשמר");
       }).catch(function (err) {
         if (err && err.message === "pick-lomda") showToast("קובץ HTML או ZIP יש לשמור כלומדה");
         else if (err && err.message === "type") showToast("אפשר לגרור תמונות, סרטונים, קובצי PDF, או HTML/ZIP של לומדה");
@@ -2865,6 +2695,7 @@
       if (window.BerakhotQuiz) BerakhotQuiz.close();
       document.getElementById("aidsOverlay").classList.add("is-open");
       hideKindPick();
+      syncOwnerControls();
       renderSaveBox();
       renderAids();
     };
@@ -2904,199 +2735,33 @@
       if (event.key === "Enter") { event.preventDefault(); addUrlAid("lomda", "lomdaTitle", "lomdaUrl"); }
     });
 
-    function migrateBrowserAids() {
-      if (localStorage.getItem("berakhot-aids-migrated") || !window.indexedDB) return;
-      ["berakhot-aids", "mishnah-aids", "aids"].forEach(function (dbName) {
-        var open = indexedDB.open(dbName);
-        open.onerror = function () {};
-        open.onsuccess = function () {
-          var db = open.result;
-          var names = Array.from(db.objectStoreNames || []);
-          if (!names.length) { db.close(); return; }
-          try {
-            var req = db.transaction(names[0], "readonly").objectStore(names[0]).getAll();
-            req.onsuccess = function () {
-              var rows = req.result || [];
-              var jobs = rows.map(function (row) {
-                var blob = row.blob || row.file || row.data;
-                var name = row.name || row.filename || "עזר שמור";
-                if (!blob || typeof blob === "string") return null;
-                var file = blob instanceof File ? blob : new File([blob], name, { type: blob.type || "application/octet-stream" });
-                var body = new FormData();
-                body.append("perek", String(row.perek || current().perek || 1));
-                body.append("mish", String(row.mish || 1));
-                body.append("role", row.role === "מבחנים" ? "מבחנים" : "עזרים");
-                body.append("file", file, file.name);
-                return fetch("/api/upload", { method: "POST", body: body });
-              }).filter(Boolean);
-              Promise.all(jobs).then(function () {
-                localStorage.setItem("berakhot-aids-migrated", "1");
-                db.close();
-              }).catch(function () { db.close(); });
-            };
-          } catch (e) {
-            db.close();
-          }
-        };
-      });
-    }
-    migrateBrowserAids();
-    fillQuestionSelect(document.getElementById("regQuestion"));
-    function bindPinInput(id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", function () {
-        this.value = this.value.replace(/\D/g, "").slice(0, 4);
-      });
-    }
-    ["loginPin", "adminPin", "newPin", "regPin", "fpPin", "adminNewPin"].forEach(bindPinInput);
-    document.getElementById("loginGo").onclick = tryTeacherLogin;
-    ["loginUser", "loginPin"].forEach(function (id) {
-      document.getElementById(id).addEventListener("keydown", function (event) {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          tryTeacherLogin();
-        }
-      });
-    });
-    document.getElementById("openRegister").onclick = function () {
-      document.getElementById("regErr").textContent = "";
-      showAuthPanel("panelRegister");
-    };
-    document.getElementById("openForgotUser").onclick = function () {
-      document.getElementById("fuErr").textContent = "";
-      document.getElementById("fuOk").textContent = "";
-      showAuthPanel("panelForgotUser");
-    };
-    document.getElementById("openForgotPin").onclick = function () {
-      document.getElementById("fpErr").textContent = "";
-      document.getElementById("fpOk").textContent = "";
-      document.getElementById("fpQuestion").textContent = "";
-      showAuthPanel("panelForgotPin");
-    };
-    document.getElementById("regBack").onclick = function () { showAuthPanel("panelLogin"); };
-    document.getElementById("fuBack").onclick = function () { showAuthPanel("panelLogin"); };
-    document.getElementById("fpBack").onclick = function () { showAuthPanel("panelLogin"); };
-    document.getElementById("regGo").onclick = function () {
-      var err = document.getElementById("regErr");
-      err.textContent = "";
-      try {
-        BerakhotAccounts.registerUser({
-          name: document.getElementById("regName").value,
-          username: document.getElementById("regUser").value,
-          pin: document.getElementById("regPin").value,
-          question: document.getElementById("regQuestion").value,
-          answer: document.getElementById("regAnswer").value
-        });
-        var registered = document.getElementById("regUser").value.trim();
-        document.getElementById("regName").value = "";
-        document.getElementById("regUser").value = "";
-        document.getElementById("regPin").value = "";
-        document.getElementById("regAnswer").value = "";
-        showAuthPanel("panelLogin");
-        document.getElementById("loginUser").value = registered;
-        document.getElementById("loginPin").value = "";
-        document.getElementById("loginPin").focus();
-        showToast("ההרשמה הצליחה. אפשר להתחבר");
-      } catch (e) {
-        if (e.message === "name") err.textContent = "הזינו שם מלא";
-        else if (e.message === "user") err.textContent = "שם משתמש באנגלית, מתחיל באות";
-        else if (e.message === "pin") err.textContent = "סיסמה בת 4 ספרות";
-        else if (e.message === "recovery") err.textContent = "בחרו שאלה והזינו תשובה";
-        else if (e.message === "taken" || e.message === "admin") err.textContent = "שם המשתמש תפוס";
-        else err.textContent = "לא ניתן להירשם";
-      }
-    };
-    document.getElementById("fuGo").onclick = function () {
-      var err = document.getElementById("fuErr");
-      var ok = document.getElementById("fuOk");
-      err.textContent = "";
-      ok.textContent = "";
-      var found = BerakhotAccounts.recoverUsername(document.getElementById("fuName").value, document.getElementById("fuAnswer").value);
-      if (!found.length) {
-        err.textContent = "לא נמצא התאמה";
+    document.getElementById("loginGo").onclick = function () {
+      var err = document.getElementById("loginErr");
+      if (!window.YHAccounts || YHAccounts.offline()) {
+        if (err) err.textContent = "";
+        showToast("מצב לא מקוון");
         return;
       }
-      ok.textContent = found.map(function (u) { return u.name + " · " + u.username; }).join(" | ");
-    };
-    document.getElementById("fpLoadQ").onclick = function () {
-      var q = BerakhotAccounts.recoverQuestion(document.getElementById("fpUser").value);
-      document.getElementById("fpErr").textContent = q ? "" : "לא נמצא משתמש עם שאלת שחזור";
-      document.getElementById("fpQuestion").textContent = q || "";
-    };
-    document.getElementById("fpGo").onclick = function () {
-      var err = document.getElementById("fpErr");
-      var ok = document.getElementById("fpOk");
-      err.textContent = "";
-      ok.textContent = "";
-      try {
-        var user = BerakhotAccounts.recoverPin(
-          document.getElementById("fpUser").value,
-          document.getElementById("fpAnswer").value,
-          document.getElementById("fpPin").value
-        );
-        ok.textContent = "הסיסמה עודכנה. אפשר להתחבר כ־" + user;
-        document.getElementById("loginUser").value = user;
-        document.getElementById("fpPin").value = "";
-        document.getElementById("fpAnswer").value = "";
-      } catch (e) {
-        if (e.message === "pin") err.textContent = "סיסמה חדשה בת 4 ספרות";
-        else if (e.message === "answer") err.textContent = "תשובה שגויה";
-        else err.textContent = "לא ניתן לעדכן";
-      }
-    };
-    document.getElementById("switchUserBtn").onclick = function () { showLogin(true); };
-    document.getElementById("adminKey").onclick = openAdmin;
-    document.getElementById("adminCancel").onclick = closeAdmin;
-    document.getElementById("adminClose").onclick = closeAdmin;
-    document.getElementById("adminGo").onclick = function () {
-      var name = document.getElementById("adminUser").value.trim();
-      var pin = document.getElementById("adminPin").value.trim();
-      if (!unlockAdmin(name, pin)) {
-        document.getElementById("adminErr").textContent = "כניסת מנהל שגויה";
-      }
-    };
-    ["adminUser", "adminPin"].forEach(function (id) {
-      document.getElementById(id).addEventListener("keydown", function (event) {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          document.getElementById("adminGo").click();
-        }
+      if (err) err.textContent = "";
+      YHAccounts.signIn().then(function () {
+        if (YHAccounts.user()) enterApp();
+      }).catch(function () {
+        if (err) err.textContent = "הכניסה לא הושלמה. נסו שוב";
       });
+    };
+    document.getElementById("switchUserBtn").onclick = function () {
+      var done = function () { showLogin(); };
+      if (window.YHAccounts) YHAccounts.signOut().then(done).catch(done);
+      else done();
+    };
+    document.getElementById("adminKey").onclick = openAdmin;
+    document.getElementById("adminClose").onclick = closeAdmin;
+    window.addEventListener("yh-auth", function () {
+      if (window.YHAccounts && YHAccounts.user()) enterApp();
     });
-    document.getElementById("adminSaveAuth").onclick = function () {
-      try {
-        BerakhotAccounts.setAdminAuth(document.getElementById("adminNewUser").value, document.getElementById("adminNewPin").value);
-        showToast("פרטי המנהל עודכנו");
-        renderUserList();
-      } catch (err) {
-        if (err.message === "user") showToast("שם מנהל באנגלית");
-        else if (err.message === "pin") showToast("סיסמה בת 4 ספרות");
-        else showToast("לא ניתן לעדכן מנהל");
-      }
-    };
-    document.getElementById("addUserBtn").onclick = function () {
-      try {
-        BerakhotAccounts.registerUser({
-          name: document.getElementById("newName").value || document.getElementById("newUser").value,
-          username: document.getElementById("newUser").value,
-          pin: document.getElementById("newPin").value,
-          question: "צבע אהוב עליי",
-          answer: "temp"
-        });
-        document.getElementById("newName").value = "";
-        document.getElementById("newUser").value = "";
-        document.getElementById("newPin").value = "";
-        renderUserList();
-        showToast("המורה נוסף");
-      } catch (err) {
-        if (err.message === "user") showToast("שם באנגלית, מתחיל באות, בלי רווחים");
-        else if (err.message === "pin") showToast("סיסמה בת 4 ספרות");
-        else if (err.message === "admin" || err.message === "taken") showToast("שם משתמש תפוס");
-        else if (err.message === "name") showToast("הזינו שם מלא");
-        else showToast("לא ניתן להוסיף את המורה");
-      }
-    };
+    window.addEventListener("yh-aids-changed", function () {
+      if (document.getElementById("aidsOverlay").classList.contains("is-open")) renderAids();
+    });
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js";
     }
@@ -3109,7 +2774,8 @@
         drawButton: document.getElementById("drawBtn")
       });
     }
-    showLogin(true);
+    if (window.YHAccounts) YHAccounts.ready().then(applyAuthView);
+    else showLogin();
     if (window.BerakhotQuiz) {
       BerakhotQuiz.init({
         getContext: function () {
@@ -3124,7 +2790,8 @@
         toast: showToast
       });
     }
-    var startId = (location.hash || "").replace("#", "") || localStorage.getItem("berakhot-mishnah") || "1-1";
+    var startId = "1-1";
+    try { startId = (location.hash || "").replace("#", "") || localStorage.getItem("berakhot-mishnah") || "1-1"; } catch (e) {}
     var start = indexById(startId);
     goTo(start < 0 ? 0 : start);
     setZoom(1);
