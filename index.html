@@ -2581,7 +2581,7 @@
               e.stopPropagation();
               var done = function () { renderAids(); };
               if (row.fromCloud || row.personal || row.browserOnly || row.legacy) {
-                if (window.YHAccounts) YHAccounts.deleteAid(row.id).then(done).catch(done);
+                if (window.YHAccounts) YHAccounts.deleteAid(row.id, row.creatorUid).then(done).catch(done);
                 else done();
                 return;
               }

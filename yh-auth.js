@@ -4,7 +4,7 @@
   "use strict";
 
   var SDK = "10.14.1";
-  var OWNER_EMAIL = "yosefyotam@gmail.com";
+  var OWNER_EMAILS = ["yosefyotam@gmail.com", "1003870383@jerschools.org.il"];
   var SITES = { tefillin: 1, kiddushin: 1, berakhot: 1 };
   var TYPES = { youtube: 1, link: 1, lomda: 1, quote: 1, html: 1, pages: 1, video: 1, file: 1, "lomda-zip": 1 };
   var QUOTE_MAX = 20000;
@@ -37,6 +37,7 @@
   var resolveReady = function () {};
   var readyPromise = new Promise(function (resolve) { resolveReady = resolve; });
   var urlCache = {};
+  var aidPaths = {};
   var migrationBusy = false;
   var migrationOffered = false;
   var migrationUid = "";
@@ -99,7 +100,8 @@
   function isOwner() {
     if (!fbUser || !fbUser.email) return false;
     if (fbUser.emailVerified !== true) return false;
-    return String(fbUser.email).trim().toLowerCase() === OWNER_EMAIL;
+    var email = String(fbUser.email).trim().toLowerCase();
+    return OWNER_EMAILS.some(function (item) { return item === email; });
   }
 
   function isAdmin() { return adminCache === true; }
@@ -130,6 +132,7 @@
     if (!isOwner() || !db || !sdk || !fbUser) return Promise.resolve();
     var u = user();
     try { localStorage.setItem("yh-migrated:" + u.uid, "1"); } catch (e) {}
+    try { localStorage.setItem("yh-legacy-migrated", "1"); } catch (e) {}
     return sdk.setDoc(sdk.doc(db, "users", u.uid), {
       displayName: u.name || "",
       email: u.email || "",
@@ -312,7 +315,20 @@
     return out;
   }
 
-  function mapCloud(id, data) {
+  function creatorFromRef(ref) {
+    try {
+      if (ref && ref.parent && ref.parent.parent && ref.parent.id === "aids") return ref.parent.parent.id;
+    } catch (e) {}
+    var path = ref && ref.path ? String(ref.path) : "";
+    var match = path.match(/(?:^|\/)users\/([^/]+)\/aids\/[^/]+$/);
+    return match ? match[1] : "";
+  }
+
+  function rememberAid(id, creatorUid) {
+    if (id && creatorUid) aidPaths[id] = creatorUid;
+  }
+
+  function mapCloud(id, data, creatorUid) {
     var row = {
       id: id,
       site: data.site,
@@ -323,6 +339,10 @@
       personal: true,
       fromCloud: true
     };
+    if (creatorUid) {
+      row.creatorUid = creatorUid;
+      rememberAid(id, creatorUid);
+    }
     ["sugya", "url", "youtubeId", "text", "html", "storagePath", "contentType", "legacyId"].forEach(function (k) {
       if (data[k] != null && data[k] !== "") row[k] = data[k];
     });
@@ -360,7 +380,9 @@
     var q = sdk.query(sdk.collectionGroup(db, "aids"), sdk.where("site", "==", site));
     return sdk.getDocs(q).then(function (snap) {
       var rows = [];
-      snap.forEach(function (docSnap) { rows.push(mapCloud(docSnap.id, docSnap.data() || {})); });
+      snap.forEach(function (docSnap) {
+        rows.push(mapCloud(docSnap.id, docSnap.data() || {}, creatorFromRef(docSnap.ref)));
+      });
       return rows;
     }).catch(function () {
       if (!isOwner()) return [];
@@ -368,7 +390,7 @@
         var rows = [];
         snap.forEach(function (docSnap) {
           var data = docSnap.data() || {};
-          if (data.site === site) rows.push(mapCloud(docSnap.id, data));
+          if (data.site === site) rows.push(mapCloud(docSnap.id, data, creatorFromRef(docSnap.ref) || fbUser.uid));
         });
         return rows;
       }).catch(function () { return []; });
@@ -677,7 +699,7 @@
           pageCount: uploaded.pageCount
         });
         return sdk.setDoc(ref, payload).then(function () {
-          var saved = mapCloud(ref.id, Object.assign({}, payload, { pageCount: uploaded.pageCount, storagePath: uploaded.storagePath }));
+          var saved = mapCloud(ref.id, Object.assign({}, payload, { pageCount: uploaded.pageCount, storagePath: uploaded.storagePath }), fbUser.uid);
           return attachStorageUrls(saved);
         });
       });
@@ -690,7 +712,7 @@
     var payload = buildPayload(site, row, extra);
     var ref = sdk.doc(sdk.collection(db, "users", fbUser.uid, "aids"));
     return sdk.setDoc(ref, payload).then(function () {
-      return mapCloud(ref.id, Object.assign({}, payload));
+      return mapCloud(ref.id, Object.assign({}, payload), fbUser.uid);
     });
   }
 
@@ -730,12 +752,17 @@
     });
   }
 
-  function deleteAid(id) {
+  function deleteAid(id, creatorUid) {
+    if (id && typeof id === "object") {
+      creatorUid = id.creatorUid || creatorUid;
+      id = id.id;
+    }
     if (!id) return Promise.resolve();
     if (!isOwner()) return Promise.resolve();
+    var ownerUid = creatorUid || aidPaths[id] || "";
     var cloud = Promise.resolve();
-    if (db && sdk && fbUser && mode !== "offline") {
-      var ref = sdk.doc(db, "users", fbUser.uid, "aids", id);
+    if (ownerUid && db && sdk && mode !== "offline") {
+      var ref = sdk.doc(db, "users", ownerUid, "aids", id);
       cloud = sdk.getDoc(ref).then(function (snap) {
         var data = snap && snap.exists() ? snap.data() : null;
         return sdk.deleteDoc(ref).catch(function () {}).then(function () {
@@ -751,6 +778,7 @@
       }).catch(function () {});
     }
     return cloud.then(function () {
+      delete aidPaths[id];
       return deleteLocalRow(id);
     }).then(function () { return deleteLegacyId(id); }).then(function () {
       emit("yh-aids-changed");
@@ -759,14 +787,24 @@
 
   function existingLegacyIds() {
     if (!db || !sdk || !fbUser) return Promise.resolve({});
-    return sdk.getDocs(sdk.collection(db, "users", fbUser.uid, "aids")).then(function (snap) {
-      var set = {};
-      snap.forEach(function (docSnap) {
-        var legacy = docSnap.data() && docSnap.data().legacyId;
-        if (legacy) set[String(legacy)] = 1;
+    var sites = ["tefillin", "kiddushin", "berakhot"];
+    return Promise.all(sites.map(function (site) {
+      var q = sdk.query(sdk.collectionGroup(db, "aids"), sdk.where("site", "==", site));
+      return sdk.getDocs(q).then(function (snap) {
+        var set = {};
+        snap.forEach(function (docSnap) {
+          var legacy = docSnap.data() && docSnap.data().legacyId;
+          if (legacy) set[String(legacy)] = 1;
+        });
+        return set;
+      }).catch(function () { return {}; });
+    })).then(function (sets) {
+      var all = {};
+      sets.forEach(function (set) {
+        Object.keys(set).forEach(function (key) { all[key] = 1; });
       });
-      return set;
-    }).catch(function () { return {}; });
+      return all;
+    });
   }
 
   function collectLegacy() {
@@ -965,6 +1003,9 @@
     var skip = false;
     try { skip = sessionStorage.getItem("yh-migrate-skip:" + uid) === "1"; } catch (e) {}
     if (skip) return Promise.resolve();
+    var browserDone = false;
+    try { browserDone = localStorage.getItem("yh-legacy-migrated") === "1"; } catch (e) {}
+    if (browserDone) return Promise.resolve();
     migrationOffered = true;
     return sdk.getDoc(sdk.doc(db, "users", uid)).then(function (snap) {
       var data = snap && snap.exists() ? snap.data() : {};
@@ -975,8 +1016,12 @@
       var flagged = false;
       try { flagged = localStorage.getItem("yh-migrated:" + uid) === "1"; } catch (e) {}
       if (flagged) return;
+      var claimed = "";
+      try { claimed = localStorage.getItem("yh-migrate-owner") || ""; } catch (e) {}
+      if (claimed && claimed !== uid) return;
       return collectLegacy().then(function (found) {
         if (!found.accounts.length) return;
+        try { localStorage.setItem("yh-migrate-owner", uid); } catch (e) {}
         showMigrationDialog(found);
       });
     }).catch(function () {});
