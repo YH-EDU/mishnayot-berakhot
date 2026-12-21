@@ -1105,6 +1105,31 @@
     /* When the dock wraps onto two rows while a worksheet is open, keep the sheet below it. */
     body.is-aid .stage { padding-top: calc(var(--aid-dock-h, var(--dock-h)) + 6px); }
     body.is-aid #page .aid-html-clip { height: calc(100dvh - var(--aid-dock-h, var(--dock-h)) - 16px); }
+    /* Fullscreen worksheet: no top bar, the page starts at the top of the screen. */
+    body.is-aid.is-fs .stage, body.is-aid.fs-fallback .stage { padding-top: 4px; }
+    body.is-aid.is-fs #page .aid-html-clip, body.is-aid.fs-fallback #page .aid-html-clip { height: calc(100dvh - 10px); }
+    /* Worksheet view: one clean toolbar row (back, download, view mode, print, zoom, fullscreen). */
+    body.is-aid .dock .dock-group,
+    body.is-aid #songBtn, body.is-aid #aidsBtn, body.is-aid #quizBtn { display: none !important; }
+    body.is-aid .dock { flex-wrap: nowrap; }
+    body.is-aid .dock-end { margin-inline-start: auto; flex-wrap: nowrap; }
+    body.is-aid #aidBackBtn { font-weight: 800; white-space: nowrap; }
+    #aidFsTextBtn { display: none; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
+    body.is-aid #aidFsTextBtn { display: inline-flex; }
+    body.is-aid #fsBtn { display: none !important; }
+    #aidFsTextBtn.is-exit { background: #fff8dc; color: #1c140c; border-color: #c9a227; }
+    #aidFsExit { display: none; position: fixed; top: 10px; left: 10px; z-index: 80; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid #c9a227; background: rgba(28, 20, 12, 0.88); color: #fff8dc; font: 800 0.88rem inherit; cursor: pointer; }
+    body.is-aid.is-fs #aidFsExit, body.is-aid.fs-fallback #aidFsExit { display: inline-flex; }
+
+    /* Compact Google profile avatar replaces the user name chip and the "החלף מורה" button. */
+    #userChip, #switchUserBtn { display: none !important; }
+    .user-avatar { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 248, 220, 0.75); background: #c9a227; color: #1c140c; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+    .user-avatar:hover, .user-avatar:focus-visible { border-color: #fff8dc; outline: none; box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.45); }
+    .user-avatar .user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .user-avatar .user-avatar-img[hidden] { display: none; }
+    .user-avatar .user-avatar-fallback { font: 800 1rem/1 inherit; color: #1c140c; display: inline-flex; align-items: center; justify-content: center; }
+    .user-avatar .user-avatar-fallback svg { width: 20px; height: 20px; }
+    #aidShow .aid-show-tools #aidFsBtn, #aidFsBtn.icon-only:has(.aid-fs-label) { width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -1133,6 +1158,7 @@
     </div>
   </div>
   <div class="header-hotzone" id="headerHotzone"></div>
+  <button type="button" id="aidFsExit" title="יציאה ממסך מלא (Esc)">✕ יציאה ממסך מלא</button>
   <nav class="dock">
     <div class="dock-group">
       <div class="brand">
@@ -1142,8 +1168,9 @@
           <span>משנה סדורה · משנת חיים</span>
         </div>
       </div>
-      <span class="user-chip" id="userChip"></span>
-      <button type="button" class="ghost-btn" id="switchUserBtn">החלף מורה</button>
+      <span class="user-chip" id="userChip" hidden></span>
+      <button type="button" class="ghost-btn" id="switchUserBtn" hidden>החלף מורה</button>
+      <button type="button" class="user-avatar" id="userAvatarBtn" title="החלף חשבון" aria-label="החלף חשבון"><img class="user-avatar-img" alt="" referrerpolicy="no-referrer" hidden><span class="user-avatar-fallback" aria-hidden="true"></span></button>
       <div class="perek-dd">
         <button type="button" class="ghost-btn" id="perekBtn" aria-expanded="false">פרקים</button>
         <div class="perek-menu" id="perekMenu"></div>
@@ -1158,7 +1185,7 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 13h10v8H7z"/></svg>
         <span class="print-label">הדפסה</span>
       </button>
-      <button type="button" class="ghost-btn close-x" id="aidBackBtn" title="סגור" aria-label="סגור">×</button>
+      <button type="button" class="ghost-btn" id="aidBackBtn" title="חזרה למשנה" aria-label="חזרה למשנה">→ חזרה למשנה</button>
       <button type="button" class="ghost-btn" id="songBtn">שיר</button>
       <button type="button" class="ghost-btn" id="aidsBtn">עזרים</button>
       <button type="button" class="ghost-btn" id="quizBtn">שאלות<span class="quiz-btn-badge" id="quizBadge" hidden></span></button>
@@ -1169,6 +1196,7 @@
         <div class="zoom-readout" id="zoomReadout">100%</div>
         <button type="button" class="ghost-btn icon-only" id="zoomIn" title="הגדל">+</button>
       </div>
+      <button type="button" class="ghost-btn" id="aidFsTextBtn" title="מסך מלא" aria-label="מסך מלא"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></svg><span class="aid-fs-label">מסך מלא</span></button>
       <button type="button" class="ghost-btn icon-only fs-btn" id="fsBtn" title="מסך מלא" aria-label="מסך מלא">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></svg>
       </button>
@@ -1284,7 +1312,7 @@
         <div class="zoom-readout" id="aidZoomReadout">100%</div>
         <button type="button" class="ghost-btn icon-only" id="aidZoomIn" title="הגדל">+</button>
         <button type="button" class="ghost-btn icon-only" id="aidFsBtn" title="מסך מלא" aria-label="מסך מלא">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></svg><span class="aid-fs-label">מסך מלא</span>
         </button>
         <button type="button" class="ghost-btn close-x" id="aidShowClose" title="סגור" aria-label="סגור">×</button>
       </div>
@@ -1941,6 +1969,10 @@
     document.addEventListener("keydown", function (event) {
       if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
       if (event.key === "Escape") {
+        if (isFs()) {
+          setFullscreen(false);
+          return;
+        }
         if (viewingAid) {
           goTo(index);
           return;
@@ -3052,6 +3084,17 @@
       if (isPrintableAid(viewingAid)) printAid(viewingAid);
     };
     document.getElementById("aidFsBtn").onclick = function () { setFullscreen(!isFs()); };
+    document.getElementById("aidFsTextBtn").onclick = function () { setFullscreen(!isFs()); };
+    document.getElementById("aidFsExit").onclick = function () { setFullscreen(false); };
+    function syncAidFsLabel() {
+      var b = document.getElementById("aidFsTextBtn");
+      if (!b) return;
+      var on = isFs();
+      b.querySelector(".aid-fs-label").textContent = on ? "יציאה ממסך מלא" : "מסך מלא";
+      b.classList.toggle("is-exit", on);
+    }
+    document.addEventListener("fullscreenchange", function () { setTimeout(syncAidFsLabel, 30); });
+    document.addEventListener("webkitfullscreenchange", function () { setTimeout(syncAidFsLabel, 30); });
     document.getElementById("aidZoomIn").onclick = function () { setAidZoom(aidZoom + 0.15); };
     document.getElementById("aidZoomOut").onclick = function () { setAidZoom(aidZoom - 0.15); };
     document.getElementById("ytAdd").onclick = function () {
@@ -3242,6 +3285,48 @@
     var start = indexById(startId);
     goTo(start < 0 ? 0 : start);
     setZoom(1);
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById("userAvatarBtn");
+      var chip = document.getElementById("userChip");
+      var sw = document.getElementById("switchUserBtn");
+      if (!btn || !chip || !sw) return;
+      var img = btn.querySelector(".user-avatar-img");
+      var fb = btn.querySelector(".user-avatar-fallback");
+      var USER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+      var failedSrc = "";
+      function render() {
+        var u = window.YHAccounts && YHAccounts.user && YHAccounts.user();
+        var chipText = (chip.textContent || "").trim();
+        var name = (u && (u.name || u.email)) || chipText || "";
+        var offline = !u;
+        var label = (offline ? (chipText || "מצב לא מקוון") : name) + " · החלף חשבון";
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+        var photo = (!offline && u.photoURL && u.photoURL !== failedSrc) ? u.photoURL : "";
+        if (photo) {
+          if (img.getAttribute("src") !== photo) img.setAttribute("src", photo);
+          img.hidden = false;
+          fb.hidden = true;
+          fb.style.display = "none";
+        } else {
+          img.hidden = true;
+          img.removeAttribute("src");
+          fb.hidden = false;
+          fb.style.display = "";
+          var letter = offline ? "" : (Array.from(name.replace(/^\s+/, ""))[0] || "");
+          if (letter) fb.textContent = letter;
+          else fb.innerHTML = USER_ICON;
+        }
+      }
+      img.addEventListener("error", function () { failedSrc = img.getAttribute("src") || ""; render(); });
+      btn.addEventListener("click", function () { sw.click(); });
+      new MutationObserver(render).observe(chip, { childList: true, characterData: true, subtree: true });
+      window.addEventListener("yh-auth", function () { setTimeout(render, 0); });
+      render();
+      window.YHSyncUserAvatar = render;
+    })();
   </script>
 </body>
 </html>

@@ -88,12 +88,23 @@
     return import("https://www.gstatic.com/firebasejs/" + SDK + "/firebase-" + name + ".js");
   }
 
+
+  function photoOf(u) {
+    if (!u) return "";
+    if (u.photoURL) return u.photoURL;
+    var list = u.providerData || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].photoURL) return list[i].photoURL;
+    }
+    return "";
+  }
   function user() {
     if (!fbUser) return null;
     return {
       uid: fbUser.uid,
       name: fbUser.displayName || "",
-      email: fbUser.email || ""
+      email: fbUser.email || "",
+      photoURL: photoOf(fbUser)
     };
   }
 
