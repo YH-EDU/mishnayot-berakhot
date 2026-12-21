@@ -177,16 +177,16 @@
 
   /* ---------- projector styling for HTML worksheets ---------- */
   var PROJ_CSS = [
-    'html[data-yh-proj="1"]{background:#fff !important;}',
-    'html[data-yh-proj="1"] body{background:#fff !important;background-image:none !important;}',
+    'html[data-yh-proj="1"]{background:#efe6d4 !important;}',
+    'html[data-yh-proj="1"] body{background:#efe6d4 !important;background-image:none !important;padding:10px 0 28px !important;margin:0 !important;display:flex !important;flex-direction:column !important;align-items:center !important;}',
     'html[data-yh-proj="1"] .yh-proj-outer{background:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important;max-width:none !important;width:auto !important;min-height:0 !important;}',
-    'html[data-yh-proj="1"] .yh-proj-sheet{width:100% !important;max-width:min(1240px,97vw) !important;min-width:0 !important;min-height:0 !important;height:auto !important;margin:14px auto !important;padding:clamp(16px,2.6vw,36px) clamp(18px,3.4vw,48px) !important;box-shadow:none !important;border-left:0 !important;border-right:0 !important;background-color:#fff !important;transform:none !important;overflow:visible !important;}',
-    'html[data-yh-proj="1"] .pages-wrapper{width:100% !important;max-width:none !important;overflow:visible !important;align-items:center !important;}',
-    'html[data-yh-proj="1"] .page-container{width:100% !important;max-width:min(1240px,97vw) !important;min-width:0 !important;height:auto !important;min-height:0 !important;overflow:visible !important;box-shadow:none !important;}',
-    'html[data-yh-proj="1"] body{padding-bottom:90px !important;}',
-    'html[data-yh-proj="1"] .yh-proj-sheet img,html[data-yh-proj="1"] .yh-proj-sheet table{max-width:100% !important;}',
-    'html[data-yh-proj="1"] body{font-size:max(1em, 17px);}',
-    '@media print{html[data-yh-proj] .yh-proj-sheet{max-width:none !important;}}'
+    /* Keep the printed A4 size. The viewer scales the whole page, the way a PDF page is scaled. */
+    'html[data-yh-proj="1"] .yh-proj-sheet,html[data-yh-proj="1"] .page-container{box-shadow:0 2px 10px rgba(40,24,8,.16) !important;margin:0 auto 16px !important;background-color:#fff !important;}',
+    'html[data-yh-proj="1"] .pages-wrapper{width:auto !important;max-width:none !important;overflow:visible !important;align-items:center !important;gap:16px !important;}',
+    'html[data-yh-proj="1"] .yh-proj-sheet img,html[data-yh-proj="1"] .page-container img,html[data-yh-proj="1"] .yh-proj-sheet table,html[data-yh-proj="1"] .page-container table{max-width:100% !important;}',
+    /* The worksheet's own print/answer buttons sit on top of the answer lines. The site toolbar keeps those actions. */
+    'html[data-yh-proj="1"] .floating-controls,html[data-yh-proj="1"] .no-print{display:none !important;}',
+    '@media print{html[data-yh-proj] .yh-proj-sheet,html[data-yh-proj] .page-container{box-shadow:none !important;margin:0 !important;}}'
   ].join("\n");
 
   function colorAlpha(c) {
@@ -284,11 +284,42 @@
     doc.documentElement.removeAttribute("data-yh-proj");
     return true;
   }
+  function worksheetFullscreen() {
+    return document.body.classList.contains("is-fs") || document.body.classList.contains("fs-fallback");
+  }
+  // Width a worksheet page should occupy: nearly the full screen in fullscreen, capped otherwise.
+  function worksheetTargetWidth(frame) {
+    var fs = worksheetFullscreen();
+    var host = pagesHost();
+    var stage = host && host.parentElement;
+    var stageW = stage ? stage.clientWidth : window.innerWidth;
+    if (frame && frame.clientWidth) stageW = Math.min(stageW, frame.clientWidth);
+    var pad = fs ? 0 : 20;
+    var availW = Math.max(200, stageW - pad);
+    return fs ? availW : Math.min(availW, 1700);
+  }
+  function fitHtmlFrame(frame) {
+    var doc;
+    try { doc = frame && frame.contentDocument; } catch (e) { doc = null; }
+    if (!doc || !doc.documentElement) return;
+    var projector = state.htmlMode === "projector" && doc.documentElement.getAttribute("data-yh-proj") === "1";
+    if (!projector) {
+      doc.documentElement.style.zoom = state.zoom === 1 ? "" : String(state.zoom);
+      state.htmlFit = 1;
+      return;
+    }
+    doc.documentElement.style.zoom = "1";
+    var page = doc.querySelector(".page-container") || doc.querySelector(".yh-proj-sheet");
+    var natural = page ? (page.offsetWidth || page.getBoundingClientRect().width) : 0;
+    var fit = natural > 40 ? worksheetTargetWidth(frame) / natural : 1;
+    if (!isFinite(fit) || fit <= 0) fit = 1;
+    state.htmlFit = fit;
+    var z = fit * state.zoom;
+    doc.documentElement.style.zoom = Math.abs(z - 1) < 0.004 ? "" : String(Math.round(z * 1000) / 1000);
+  }
   function applyHtmlZoom(frame, zoom) {
-    try {
-      var doc = frame.contentDocument;
-      if (doc && doc.documentElement) doc.documentElement.style.zoom = zoom === 1 ? "" : String(zoom);
-    } catch (e) {}
+    state.zoom = zoom;
+    fitHtmlFrame(frame);
   }
 
   /* ---------- toolbar ---------- */
@@ -371,7 +402,13 @@
 
   /* ---------- PDF / images layout ---------- */
   function pagesHost() { return hooks.pagesHost ? hooks.pagesHost() : null; }
+  function relayoutHtml() {
+    if ((state.kind !== "html" && state.kind !== "lomda-html") || !state.frame) return;
+    fitHtmlFrame(state.frame);
+    if (hooks.afterHtmlLayout) hooks.afterHtmlLayout(state.frame);
+  }
   function applyPagesLayout() {
+    if (state.kind === "html" || state.kind === "lomda-html") { relayoutHtml(); return; }
     var host = pagesHost();
     if (!host) return;
     var stage = host.parentElement;
@@ -380,7 +417,7 @@
     document.body.classList.toggle("aid-fit-page", on && state.fit === "page");
     if (stage && hooks.stageClass !== false && stage.id) stage.classList.toggle("aid-proj-stage", on);
     if (!on) { host.style.removeProperty("--aid-w"); return; }
-    var availW = Math.max(200, (stage ? stage.clientWidth : window.innerWidth) - 20);
+    var availW = worksheetTargetWidth(null);
     var stageH = stage ? stage.clientHeight : window.innerHeight;
     var scroller = stage ? stage.parentElement : null;
     if (stage && ((stage.scrollHeight > stageH + 2) || (scroller && scroller.scrollHeight > scroller.clientHeight + 2 && stageH > scroller.clientHeight))) {
@@ -396,7 +433,7 @@
       if (mw && mh) ratio = mh / mw;
     }
     var base;
-    if (state.fit === "width") base = Math.min(availW, 1700);
+    if (state.fit === "width") base = availW;
     else base = Math.min(availW, availH / ratio);
     host.style.setProperty("--aid-w", Math.round(base * state.zoom) + "px");
     host.style.transform = "";
@@ -476,7 +513,7 @@
           } else {
             applyHtmlMode(frame, state.htmlMode, false);
           }
-          applyHtmlZoom(frame, state.zoom);
+          fitHtmlFrame(frame);
           if (opts.onReady) opts.onReady(frame);
         };
         var doc = null;
@@ -496,7 +533,7 @@
               if (d.querySelector(".yh-proj-sheet, .page-container")) {
                 if (opts.lomda && state.htmlMode !== "projector" && !looksInteractiveApp(d)) { state.htmlMode = "projector"; updateModeLabel(); }
                 applyHtmlMode(frame, "projector", false);
-                applyHtmlZoom(frame, state.zoom);
+                fitHtmlFrame(frame);
                 if (opts.onReady) opts.onReady(frame);
               }
             } catch (e) {}
@@ -586,8 +623,8 @@
     hooks = h || {};
     injectCss();
     ensureToolbar();
-    window.addEventListener("resize", function () { if (state.kind === "pages") applyPagesLayout(); });
-    document.addEventListener("fullscreenchange", function () { setTimeout(function () { if (state.kind === "pages") applyPagesLayout(); }, 120); });
+    window.addEventListener("resize", function () { applyPagesLayout(); });
+    document.addEventListener("fullscreenchange", function () { setTimeout(applyPagesLayout, 120); });
   }
 
   global.AidView = {

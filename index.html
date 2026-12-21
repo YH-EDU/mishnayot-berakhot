@@ -1091,10 +1091,11 @@
       box-shadow: 0 2px 10px rgba(40, 24, 8, 0.16);
     }
     body.aid-fit-width #page .note-sheet, body.aid-fit-page #page .note-sheet { width: var(--aid-w, 94vw); }
+    body.is-aid #page { width: 100%; align-items: center; }
     body.is-aid #page .aid-html-clip {
-      width: calc(100vw - 12px);
+      width: 100%;
       height: calc(100dvh - var(--dock-h) - 16px);
-      background: #fff;
+      background: #efe6d4;
       box-shadow: none;
     }
     body.is-aid.is-fs #page .aid-html-clip { height: calc(100dvh - 8px); }
@@ -1105,9 +1106,32 @@
     /* When the dock wraps onto two rows while a worksheet is open, keep the sheet below it. */
     body.is-aid .stage { padding-top: calc(var(--aid-dock-h, var(--dock-h)) + 6px); }
     body.is-aid #page .aid-html-clip { height: calc(100dvh - var(--aid-dock-h, var(--dock-h)) - 16px); }
-    /* Fullscreen worksheet: no top bar, the page starts at the top of the screen. */
-    body.is-aid.is-fs .stage, body.is-aid.fs-fallback .stage { padding-top: 4px; }
-    body.is-aid.is-fs #page .aid-html-clip, body.is-aid.fs-fallback #page .aid-html-clip { height: calc(100dvh - 10px); }
+    /* Fullscreen worksheet: the page fills the screen the way a PDF page does. */
+    body.is-aid.is-fs .stage, body.is-aid.fs-fallback .stage { padding: 48px 0 0; }
+    body.is-aid.is-fs #page .aid-html-clip, body.is-aid.fs-fallback #page .aid-html-clip { width: 100%; height: calc(100dvh - 48px); }
+    #aidFsTools {
+      display: none;
+      position: fixed;
+      top: 8px;
+      left: 168px;
+      z-index: 80;
+      align-items: center;
+      gap: 6px;
+    }
+    body.is-aid.is-fs #aidFsTools, body.is-aid.fs-fallback #aidFsTools { display: inline-flex; }
+    #aidFsTools .ghost-btn {
+      background: rgba(28, 20, 12, 0.88);
+      color: #fff8dc;
+      border-color: #c9a227;
+      font-weight: 800;
+    }
+    #aidFsTools .ghost-btn[aria-pressed="true"], #aidFsTools .ghost-btn.is-on {
+      background: #fff8dc;
+      color: #1c140c;
+    }
+    #aidAnswersBtn[hidden], #aidAnswersDockBtn[hidden] { display: none !important; }
+    body.is-aid #aidAnswersDockBtn { display: inline-flex; }
+    body.is-aid #aidAnswersDockBtn[hidden] { display: none !important; }
     /* Worksheet view: one clean toolbar row (back, download, view mode, print, zoom, fullscreen). */
     body.is-aid .dock .dock-group,
     body.is-aid #songBtn, body.is-aid #aidsBtn, body.is-aid #quizBtn { display: none !important; }
@@ -1118,7 +1142,7 @@
     body.is-aid #aidFsTextBtn { display: inline-flex; }
     body.is-aid #fsBtn { display: none !important; }
     #aidFsTextBtn.is-exit { background: #fff8dc; color: #1c140c; border-color: #c9a227; }
-    #aidFsExit { display: none; position: fixed; top: 10px; left: 10px; z-index: 80; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid #c9a227; background: rgba(28, 20, 12, 0.88); color: #fff8dc; font: 800 0.88rem inherit; cursor: pointer; }
+    #aidFsExit { display: none; position: fixed; top: 8px; left: 10px; z-index: 80; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid #c9a227; background: rgba(28, 20, 12, 0.88); color: #fff8dc; font: 800 0.88rem inherit; cursor: pointer; }
     body.is-aid.is-fs #aidFsExit, body.is-aid.fs-fallback #aidFsExit { display: inline-flex; }
 
     /* Compact Google profile avatar replaces the user name chip and the "החלף מורה" button. */
@@ -1164,6 +1188,11 @@
   </div>
   <div class="header-hotzone" id="headerHotzone"></div>
   <button type="button" id="aidFsExit" title="יציאה ממסך מלא (Esc)">✕ יציאה ממסך מלא</button>
+  <div id="aidFsTools">
+    <button type="button" class="ghost-btn" id="aidFsWrite" aria-pressed="false">כתיבה</button>
+    <button type="button" class="ghost-btn" id="aidFsDraw" aria-pressed="false">ציור</button>
+    <button type="button" class="ghost-btn" id="aidAnswersBtn" hidden>תשובון</button>
+  </div>
   <nav class="dock">
     <div class="dock-group">
       <div class="brand">
@@ -1186,6 +1215,7 @@
       <span class="now-label" id="nowLabel"></span>
     </div>
     <div class="dock-end">
+      <button type="button" class="ghost-btn" id="aidAnswersDockBtn" hidden>תשובון</button>
       <button type="button" class="ghost-btn" id="aidPrintBtn" title="הדפסת דף העבודה" aria-label="הדפסה">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 13h10v8H7z"/></svg>
         <span class="print-label">הדפסה</span>
@@ -1354,14 +1384,17 @@
   <script src="quiz.js"></script>
   <script src="vendor/pdfjs/pdf.min.js"></script>
   <script src="pdf-sheets.js?v=20261109"></script>
-  <script src="aid-view.js?v=20261221"></script>
+  <script src="aid-view.js?v=20261221c"></script>
   <script>
   if (window.AidView) AidView.init({
     toast: function (t) { if (window.showToast) showToast(t); },
     toolbar: function () { return document.getElementById("aidBackBtn").parentNode; },
     toolbarBefore: function () { return document.getElementById("aidPrintBtn"); },
     pagesHost: function () { return document.body.classList.contains("is-aid") ? document.getElementById("page") : null; },
-    zoomReadout: function () { return document.getElementById("zoomReadout"); }
+    zoomReadout: function () { return document.getElementById("zoomReadout"); },
+    afterHtmlLayout: function (frame) {
+      if (frame && typeof frame._yhPlaceNotes === "function") frame._yhPlaceNotes();
+    }
   });
   </script>
   <script src="notes.js?v=20261111c"></script>
@@ -2212,9 +2245,17 @@
       try { doc = frame.contentDocument; } catch (e) { doc = null; }
       if (!doc || !doc.body) { fail(); return; }
       var pages = doc.querySelectorAll(".page-container");
+      if (!pages.length) pages = doc.querySelectorAll(".yh-proj-sheet");
       if (!pages.length) { fail(); return; }
       var clip = frame.parentNode;
       if (!clip) { fail(); return; }
+      var existing = clip.querySelectorAll(".aid-html-sheet");
+      if (frame._yhNotesKey === noteKey && existing.length === pages.length && typeof frame._yhPlaceNotes === "function") {
+        frame._yhPlaceNotes();
+        syncHtmlAnswerBtn(frame);
+        return;
+      }
+      clip.querySelectorAll(".aid-html-sheet").forEach(function (old) { old.remove(); });
       var hosts = [];
       Array.prototype.forEach.call(pages, function (page) {
         var host = document.createElement("div");
@@ -2226,9 +2267,20 @@
         clip.appendChild(host);
         hosts.push({ host: host, media: meter, page: page });
       });
+      function pageBox(page) {
+        var r = page.getBoundingClientRect();
+        var fr = frame.getBoundingClientRect();
+        var cr = clip.getBoundingClientRect();
+        return {
+          top: fr.top - cr.top + r.top,
+          left: fr.left - cr.left + r.left,
+          width: r.width,
+          height: r.height
+        };
+      }
       function place() {
         hosts.forEach(function (item) {
-          var r = item.page.getBoundingClientRect();
+          var r = pageBox(item.page);
           item.host.style.top = r.top + "px";
           item.host.style.left = r.left + "px";
           item.host.style.width = Math.max(1, r.width) + "px";
@@ -2237,7 +2289,7 @@
       }
       function measure() {
         hosts.forEach(function (item) {
-          var r = item.page.getBoundingClientRect();
+          var r = pageBox(item.page);
           item.media.width = Math.max(1, Math.round(r.width));
           item.media.height = Math.max(1, Math.round(r.height));
         });
@@ -2264,6 +2316,12 @@
         }, { passive: false });
       });
       measure();
+      frame._yhNotesKey = noteKey;
+      frame._yhPlaceNotes = function () {
+        if (!frame.isConnected) return;
+        measure();
+      };
+      syncHtmlAnswerBtn(frame);
       if (notes) notes.mount(noteKey, hosts.map(function (item) {
         return { host: item.host, media: item.media };
       }));
@@ -2273,8 +2331,38 @@
         Array.prototype.forEach.call(pages, function (page) { obs.observe(page); });
       }
     }
+    function syncHtmlAnswerBtn(frame) {
+      var buttons = [document.getElementById("aidAnswersBtn"), document.getElementById("aidAnswersDockBtn")].filter(Boolean);
+      if (!buttons.length) return;
+      var doc = null;
+      try { doc = frame && frame.contentDocument; } catch (e) { doc = null; }
+      var inner = doc && (doc.getElementById("toggleAnswersBtn") || (doc.defaultView && typeof doc.defaultView.toggleAnswers === "function" ? doc.body : null));
+      buttons.forEach(function (btn) {
+        btn.hidden = !inner;
+        if (!inner) btn.onclick = null;
+      });
+      if (!inner) return;
+      function refresh() {
+        var showing = doc.body && doc.body.classList.contains("show-answers");
+        buttons.forEach(function (btn) {
+          btn.textContent = showing ? "הסתר תשובון" : "תשובון";
+          btn.setAttribute("aria-pressed", showing ? "true" : "false");
+          btn.classList.toggle("is-on", !!showing);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.onclick = function () {
+          var toggle = doc.getElementById("toggleAnswersBtn");
+          if (toggle) toggle.click();
+          else if (doc.defaultView && typeof doc.defaultView.toggleAnswers === "function") doc.defaultView.toggleAnswers();
+          refresh();
+        };
+      });
+      refresh();
+    }
     function showAidPages(row) {
       viewingAid = row;
+      syncHtmlAnswerBtn(null);
       document.body.classList.add("is-aid");
       syncPrintButton(row);
       var noteKey = "aid:" + (row.id || row.file || row.name);
@@ -3346,8 +3434,8 @@ var registryCachePromise = null;
         getUser: currentUser,
         toast: showToast,
         isBlocked: function () { return document.body.classList.contains("is-quiz"); },
-        writeButton: document.getElementById("writeBtn"),
-        drawButton: document.getElementById("drawBtn")
+        writeButton: [document.getElementById("writeBtn"), document.getElementById("aidFsWrite")],
+        drawButton: [document.getElementById("drawBtn"), document.getElementById("aidFsDraw")]
       });
     }
     if (window.YHAccounts) YHAccounts.ready().then(applyAuthView);
