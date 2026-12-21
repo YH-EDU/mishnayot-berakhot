@@ -1186,7 +1186,7 @@
   <div class="overlay" id="aidsOverlay">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>עזרי שיעור</h2>
+        <h2 id="aidsTitle">עזרי שיעור</h2>
         <button type="button" class="ghost-btn close-x" id="aidsClose" style="color:#1c140c;border-color:#c9a227;background:#fff8dc" title="סגור" aria-label="סגור">×</button>
       </div>
       <div class="aid-add" id="aidAdd">
@@ -1729,6 +1729,7 @@
       viewingAid = null;
       document.body.classList.remove("is-aid", "can-print-aid");
       closeAidShow();
+      if (typeof clearQuoteForm === "function") clearQuoteForm();
       if (window.BerakhotQuiz && BerakhotQuiz.close && document.body.classList.contains("is-quiz")) {
         /* keep quiz open across mishnah change — only refresh via onNavigate */
       } else {
@@ -1908,6 +1909,7 @@
           closeAdmin();
           return;
         }
+        if (typeof clearQuoteForm === "function") clearQuoteForm();
         document.getElementById("aidsOverlay").classList.remove("is-open");
         setPerekMenu(false);
         if (playerDock.classList.contains("is-open") && !playerDock.classList.contains("is-hidden")) {
@@ -2461,6 +2463,15 @@
     function normalizeQuoteText(raw) {
       return String(raw || "").replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
     }
+    // כללי Firestore: name עד 200 תווים
+    function quoteNameFor(title, source) {
+      title = String(title || "");
+      source = String(source || "");
+      if (!source) return title.slice(0, 200);
+      var room = 200 - title.length - QUOTE_SRC_SEP.length;
+      if (room < 0) { title = title.slice(0, 200 - QUOTE_SRC_SEP.length); room = 0; }
+      return title + QUOTE_SRC_SEP + source.slice(0, room);
+    }
     function quoteTitleFrom(text, given) {
       var title = String(given || "").replace(/\u2063/g, "").trim();
       if (title) return title.slice(0, 80);
@@ -2670,19 +2681,30 @@
         });
       }).catch(function () { showToast("השמירה נכשלה"); });
     }
-    function belongsToCurrent(row) {
-      var here = current();
-      if (Number(row.perek) !== here.perek) return false;
-      if (Number(row.mish) === here.mish) return true;
-      var list = row.mishnayot || [];
-      return list.some(function (n) { return Number(n) === here.mish; });
+    function belongsToCurrent(row, target) {
+      var here = target || current();
+      if (!row || !here) return false;
+      if (row.perek == null || row.perek === "" || here.perek == null) return false;
+      if (Number(row.perek) !== Number(here.perek)) return false;
+      var list = Array.isArray(row.mishnayot) ? row.mishnayot : [];
+      if ((row.mish == null || row.mish === "") && !list.length) return false;
+      if (row.mish != null && row.mish !== "" && Number(row.mish) === Number(here.mish)) return true;
+      return list.some(function (n) { return Number(n) === Number(here.mish); });
     }
-    function loadMaterials() {
-      var here = current();
+    function sameMishnah(a, b) {
+      return !!a && !!b && Number(a.perek) === Number(b.perek) && Number(a.mish) === Number(b.mish);
+    }
+    function updateAidsTitle() {
+      var h = document.getElementById("aidsTitle");
+      if (h) var it = current();
+      h.textContent = "עזרי שיעור · " + "פרק " + LETTERS[it.perek - 1] + "׳ משנה " + LETTERS[it.mish - 1] + "׳";
+    }
+    function loadMaterials(target) {
+      var here = target || current();
       function finish(items) {
-        items = items ? items.slice().filter(belongsToCurrent) : [];
+        items = items ? items.slice().filter(function (row) { return belongsToCurrent(row, here); }) : [];
         function mergeRow(row) {
-          if (!belongsToCurrent(row)) return;
+          if (!belongsToCurrent(row, here)) return;
           if (items.some(function (x) { return (x.id && x.id === row.id) || (x.youtubeId && row.youtubeId && x.youtubeId === row.youtubeId); })) return;
           items.push(row);
         }
@@ -2706,9 +2728,15 @@
         return finish((data && data.items) || []);
       }).catch(function () { return finish([]); });
     }
+    var aidsRenderToken = 0;
     function renderAids() {
       var grid = document.getElementById("aidsGrid");
-      loadMaterials().then(function (data) {
+      var tok = ++aidsRenderToken;
+      var here = current();
+      updateAidsTitle();
+      grid.innerHTML = "<p style='grid-column:1/-1;opacity:.7'>טוען עזרים…</p>";
+      loadMaterials(here).then(function (data) {
+        if (tok !== aidsRenderToken || !sameMishnah(current(), here)) return;
         var rows = data.items || [];
         grid.innerHTML = "";
         if (!rows.length) {
@@ -2792,7 +2820,10 @@
             del.textContent = "×";
             del.onclick = function (e) {
               e.stopPropagation();
-              var done = function () { renderAids(); };
+              var done = function () {
+                sessionItems = sessionItems.filter(function (x) { return x.id !== row.id; });
+                renderAids();
+              };
               if (row.fromCloud || row.personal || row.browserOnly || row.legacy) {
                 if (window.YHAccounts) YHAccounts.deleteAid(row.id, row.creatorUid).then(done).catch(done);
                 else done();
@@ -2913,10 +2944,12 @@
       document.getElementById("aidsOverlay").classList.add("is-open");
       hideKindPick();
       syncOwnerControls();
+      updateAidsTitle();
       renderAids();
     };
     document.getElementById("aidsClose").onclick = function () {
       hideKindPick();
+      clearQuoteForm();
       document.getElementById("aidsOverlay").classList.remove("is-open");
     };
     document.getElementById("aidShowClose").onclick = closeAidShow;
@@ -3017,11 +3050,11 @@
         showToast("הטקסט ארוך מדי");
         return;
       }
-      var source = String(document.getElementById("quoteSource").value || "").replace(/\u2063/g, "").trim().slice(0, 120);
+      var source = String(document.getElementById("quoteSource").value || "").replace(/\u2063/g, "").trim().slice(0, 110);
       var title = quoteTitleFrom(text, document.getElementById("quoteTitle").value);
       var here = current();
       var item = {
-        name: source ? title + QUOTE_SRC_SEP + source : title,
+        name: quoteNameFor(title, source),
         role: "עזרים",
         kind: "ציטוט",
         type: "quote",
@@ -3030,6 +3063,7 @@
         mish: here.mish
       };
       var old = editingQuote;
+      if (old && !belongsToCurrent(old, here)) { old = null; clearQuoteForm(); }
       YHAccounts.addAid("berakhot", item).then(function (saved) {
         if (!saved) {
           showToast("השמירה נכשלה");
