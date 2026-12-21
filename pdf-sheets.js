@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
   // Pixel width each page is rendered at: sharp on a projector and when zoomed in.
-  var RENDER_WIDTH = 1600;
+  var RENDER_WIDTH = Math.min(3400, Math.max(2200, Math.round((window.innerWidth || 1280) * Math.max(2, window.devicePixelRatio || 1))));
   var MAX_PAGES = 40;
 
   function available() {

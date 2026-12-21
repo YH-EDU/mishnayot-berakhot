@@ -605,6 +605,7 @@
     var mainPath = base + "/" + name;
     var jobs = [];
     var contentType = (blob && blob.type) || (file && file.type) || "";
+    if (/\.html?$/i.test(name) && (!contentType || contentType === "application/octet-stream")) contentType = "text/html";
     if (blob) jobs.push(sdk.uploadBytes(sdk.ref(storage, mainPath), blob, contentType ? { contentType: contentType } : undefined));
     var pages = (parsed && parsed.pages) || [];
     pages.forEach(function (page, i) {
@@ -646,6 +647,11 @@
     return saveLocalRow(stored).then(function () { return hydrateStored(stored); });
   }
 
+  // Firestore counts UTF-16 code units (max 700000); keep a margin.
+  function htmlFitsDoc(html) {
+    return byteLen(html) <= HTML_MAX && String(html).length <= 690000;
+  }
+
   function addAid(site, row, file) {
     row = row || {};
     if (!isOwner()) return Promise.resolve(null);
@@ -654,14 +660,16 @@
       if (file) return rememberLocal(site, row, null, file);
       return Promise.reject(new Error("offline"));
     }
-    var lomda = row.type === "lomda" || row.kind === "לומדה" || (file && /\.(html?|zip)$/i.test(file.name || ""));
+    var htmlUpload = !!(file && (String(file.type || "").toLowerCase() === "text/html" || /\.html?$/i.test(file.name || "")) && !/\.zip$/i.test(file.name || ""));
+    var asLomda = row.type === "lomda" || row.kind === "לומדה";
+    var lomda = asLomda || (file && /\.(html?|zip)$/i.test(file.name || ""));
     var parsedJob = file ? fileToPages(file, lomda ? { lomda: true } : null) : Promise.resolve(null);
     return parsedJob.then(function (parsed) {
       var type = row.type;
       if (parsed && parsed.type === "pages") type = "pages";
       else if (parsed && parsed.type === "video") type = "video";
       else if (parsed && parsed.type === "lomda-zip") type = "lomda-zip";
-      else if (parsed && parsed.type === "lomda") type = row.type === "html" ? "html" : "lomda";
+      else if (parsed && parsed.type === "lomda") type = (row.type === "html" || (htmlUpload && !asLomda)) ? "html" : "lomda";
       else if (parsed && (parsed.type === "file" || parsed.type === "pdf")) type = "file";
       if (!TYPES[type]) type = "file";
 
@@ -673,7 +681,7 @@
       if (htmlFile && file.size <= HTML_MAX && type !== "lomda-zip") {
         var read = file.text ? file.text() : Promise.reject(new Error("text"));
         return read.then(function (body) {
-          if (byteLen(body) > HTML_MAX) return storeFile(site, row, parsed, file, type);
+          if (!htmlFitsDoc(body)) return storeFile(site, row, parsed, file, htmlUpload && !asLomda ? "html" : type);
           return writeDoc(site, row, { type: "html", html: String(body) });
         });
       }

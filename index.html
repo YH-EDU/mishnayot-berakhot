@@ -1077,6 +1077,34 @@
       .page img, .page canvas.pdf-sheet { width: 92vw; }
       .brand-logo { width: 34px; }
     }
+
+    /* ===== AidView: projector display for worksheets (HTML / PDF / images) ===== */
+    body.is-aid .stage { padding: calc(var(--dock-h) + 6px) 8px 12px; }
+    body.is-aid.is-fs .stage, body.is-aid .stage { }
+    body.aid-fit-width #page img,
+    body.aid-fit-width #page canvas.pdf-sheet,
+    body.aid-fit-page #page img,
+    body.aid-fit-page #page canvas.pdf-sheet {
+      width: var(--aid-w, 94vw) !important;
+      max-width: none;
+      height: auto;
+      box-shadow: 0 2px 10px rgba(40, 24, 8, 0.16);
+    }
+    body.aid-fit-width #page .note-sheet, body.aid-fit-page #page .note-sheet { width: var(--aid-w, 94vw); }
+    body.is-aid #page .aid-html-clip {
+      width: calc(100vw - 12px);
+      height: calc(100dvh - var(--dock-h) - 16px);
+      background: #fff;
+      box-shadow: none;
+    }
+    body.is-aid.is-fs #page .aid-html-clip { height: calc(100dvh - 8px); }
+    body.is-aid .dock .aid-view-btn { display: none; align-items: center; }
+    body.is-aid .dock .aid-view-btn:not([hidden]) { display: inline-flex; }
+    .aid-view-btn { font-weight: 800; }
+    .dock .aid-view-btn { display: none; }
+    /* When the dock wraps onto two rows while a worksheet is open, keep the sheet below it. */
+    body.is-aid .stage { padding-top: calc(var(--aid-dock-h, var(--dock-h)) + 6px); }
+    body.is-aid #page .aid-html-clip { height: calc(100dvh - var(--aid-dock-h, var(--dock-h)) - 16px); }
   </style>
 </head>
 <body>
@@ -1198,7 +1226,7 @@
         </div>
         <div class="aid-add-pane" data-pane="file">
           <div class="dropzone" id="dropzone">גררו לכאן קובץ, או לחצו לבחירה
-            <small>תמונה, PDF, סרטון, או HTML/ZIP של לומדה</small>
+            <small>HTML, PDF, תמונה, סרטון או ZIP</small>
             <input type="file" id="aidFiles" accept="image/*,video/*,application/pdf,.pdf,text/html,.html,.htm,.zip,application/zip" multiple hidden />
           </div>
           <div class="kind-pick" id="kindPick" hidden>
@@ -1293,6 +1321,16 @@
   <script src="quiz.js"></script>
   <script src="vendor/pdfjs/pdf.min.js"></script>
   <script src="pdf-sheets.js?v=20261109"></script>
+  <script src="aid-view.js?v=20261221"></script>
+  <script>
+  if (window.AidView) AidView.init({
+    toast: function (t) { if (window.showToast) showToast(t); },
+    toolbar: function () { return document.getElementById("aidBackBtn").parentNode; },
+    toolbarBefore: function () { return document.getElementById("aidPrintBtn"); },
+    pagesHost: function () { return document.body.classList.contains("is-aid") ? document.getElementById("page") : null; },
+    zoomReadout: function () { return document.getElementById("zoomReadout"); }
+  });
+  </script>
   <script src="notes.js?v=20261111c"></script>
   <script>
     const LETTERS = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
@@ -1469,6 +1507,11 @@
     }
     window.showToast = showToast;
     function setZoom(next) {
+      if (document.body.classList.contains("is-aid") && window.AidView && AidView.zoom(AidView.zoomValue() + (next - zoom))) {
+        zoom = AidView.zoomValue();
+        pageEl.style.transform = "";
+        return;
+      }
       zoom = Math.max(0.55, Math.min(2.4, next));
       pageEl.style.transform = "scale(" + zoom + ")";
       document.getElementById("zoomReadout").textContent = Math.round(zoom * 100) + "%";
@@ -1728,6 +1771,7 @@
       index = Math.max(0, Math.min(ITEMS.length - 1, nextIndex));
       viewingAid = null;
       document.body.classList.remove("is-aid", "can-print-aid");
+      if (window.AidView) AidView.reset();
       closeAidShow();
       if (typeof clearQuoteForm === "function") clearQuoteForm();
       if (window.BerakhotQuiz && BerakhotQuiz.close && document.body.classList.contains("is-quiz")) {
@@ -1946,7 +1990,9 @@
     }
     function isWorksheetAid(row) {
       if (!row) return false;
-      if (row.type === "youtube" || row.type === "video" || row.type === "quote" || row.type === "link" || row.type === "lomda" || row.type === "html") return false;
+      if (row.type === "youtube" || row.type === "video" || row.type === "quote" || row.type === "link" || row.type === "lomda") return false;
+      if (window.AidView && AidView.isHtmlWorksheet(row)) return true;
+      if (row.type === "html") return false;
       return kindOf(row) === "דף עבודה";
     }
     function isPrintableAid(row) { return isWorksheetAid(row); }
@@ -1961,10 +2007,14 @@
       if (!row || row.type === "youtube" || row.type === "video") return false;
       if (row.type === "pdf") return true;
       var file = String(row.file || "");
+      if (/pdf/i.test(String(row.contentType || "")) && row.file) return true;
+      if (/\.pdf$/i.test(String(row.name || "")) && row.file && window.PdfSheets && PdfSheets.available()) return true;
+      if (/\.pdf($|\?)/i.test(file) && row.pages && row.pages.length) return !!(window.PdfSheets && PdfSheets.available());
       return /\.pdf($|\?)/i.test(file) && !(row.pages && row.pages.length);
     }
     function isHtmlAid(row) {
       if (!row) return false;
+      if (window.AidView) return AidView.isHtmlFileAid(row) && !AidView.isZipAid(row) && row.type !== "lomda";
       var file = String(row.file || "");
       if (row.fileBlob && /html/i.test(row.fileBlob.type || "")) return true;
       return /\.html?($|\?)/i.test(file);
@@ -1994,6 +2044,10 @@
             try { pdfWin.print(); } catch (e) {}
           }, 700);
         }
+        return;
+      }
+      if (isHtmlAid(row) && (row.html || row.file) && window.AidView) {
+        AidView.printHtml(row);
         return;
       }
       if (isHtmlAid(row) && row.file && !(row.pages && row.pages.length)) {
@@ -2071,6 +2125,19 @@
       }
       document.getElementById("aidZoomReadout").textContent = Math.round(aidZoom * 100) + "%";
     }
+
+    function syncAidDockSpace() {
+      var dock = document.querySelector(".dock");
+      if (!dock) return;
+      if (document.body.classList.contains("is-aid")) {
+        document.body.style.setProperty("--aid-dock-h", Math.ceil(dock.getBoundingClientRect().height) + "px");
+      } else {
+        document.body.style.removeProperty("--aid-dock-h");
+      }
+      if (window.AidView) AidView.relayout();
+    }
+    window.addEventListener("resize", function () { setTimeout(syncAidDockSpace, 60); });
+    new MutationObserver(function () { setTimeout(syncAidDockSpace, 30); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     function closeAidShow() {
       var stage = document.getElementById("aidShowStage");
       stage.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (e) {} });
@@ -2196,19 +2263,19 @@
             if (notes) notes.mount(noteKey, []);
           });
         }
-      } else if (isHtmlAid(row) && row.file && !(row.pages && row.pages.length)) {
+      } else if (isHtmlAid(row) && (row.html || row.file || row.fileBlob) && !(row.pages && row.pages.length)) {
         var htmlTitle = String(row.name || "דף עבודה").replace(/"/g, "");
         var clip = document.createElement("div");
         clip.className = "aid-html-clip";
         var frame = document.createElement("iframe");
         frame.className = "aid-pdf-frame";
         frame.title = htmlTitle;
-        frame.src = String(row.file);
         clip.appendChild(frame);
         pageEl.innerHTML = "";
+        pageEl.style.transform = "";
         pageEl.appendChild(clip);
         if (notes) notes.mount(noteKey, [], { pending: true });
-        frame.addEventListener("load", function () {
+        var mountLater = function () {
           var doc;
           try { doc = frame.contentDocument; } catch (e) { doc = null; }
           var ready = (doc && doc.fonts && doc.fonts.ready) ? doc.fonts.ready : Promise.resolve();
@@ -2220,17 +2287,30 @@
           }).catch(function () {
             if (viewingAid === row && frame.isConnected) mountHtmlWorksheetNotes(frame, noteKey);
           });
-        });
+        };
+        if (window.AidView) {
+          zoom = 1;
+          document.getElementById("zoomReadout").textContent = "100%";
+          AidView.showHtml(row, frame, { lomda: !AidView.isHtmlWorksheet(row), onReady: mountLater });
+        } else if (row.file) {
+          frame.src = String(row.file);
+          frame.addEventListener("load", mountLater);
+        }
       } else {
         pageEl.innerHTML = (row.pages && row.pages.length ? row.pages : [row.file]).filter(Boolean).map(function (src) {
           return '<img alt="" src="' + src + '" />';
         }).join("");
         if (notes) notes.mount(noteKey, pageEl.querySelectorAll("img"));
       }
+      if (window.AidView) {
+        if (isHtmlAid(row) && (row.html || row.file || row.fileBlob) && !(row.pages && row.pages.length)) { /* toolbar set by showHtml */ }
+        else AidView.shownPages(row);
+      }
       document.getElementById("aidsOverlay").classList.remove("is-open");
       closeAidShow();
       viewport.scrollTop = 0;
       viewport.scrollLeft = 0;
+      zoom = 1;
       setZoom(1);
     }
     function bindAidPan(page) {
@@ -2425,6 +2505,8 @@
 
     function isPersonalHtml(row) {
       if (!row || !(row.personal || row.fromCloud || row.browserOnly || row.legacy)) return false;
+      // HTML worksheets / tests / aids open in the projector worksheet view.
+      if (window.AidView && AidView.isHtmlWorksheet(row)) return false;
       return !!(row.html || row.type === "html");
     }
     function showAidStage() {
@@ -2845,6 +2927,7 @@
             }
           }
           card.appendChild(cap);
+          if (window.AidView) AidView.decorateCard(card, row);
           card.onclick = function () { openAid(row); };
           grid.appendChild(card);
         });
@@ -2856,20 +2939,25 @@
       pendingFiles = [];
       document.getElementById("kindPick").hidden = true;
     }
+    function isHtmlUploadFile(f) {
+      var type = (f.type || "").toLowerCase();
+      var name = (f.name || "").toLowerCase();
+      return type === "text/html" || /\.html?$/i.test(name);
+    }
     function isLomdaFile(f) {
       var type = (f.type || "").toLowerCase();
       var name = (f.name || "").toLowerCase();
-      return type === "text/html" || type.indexOf("zip") !== -1 || /\.(html?|zip)$/i.test(name);
+      return type.indexOf("zip") !== -1 || /\.zip$/i.test(name);
     }
     function askKind(files) {
       if (!isOwner()) return;
       var list = Array.from(files || []).filter(function (f) {
         var type = (f.type || "").toLowerCase();
         var name = (f.name || "").toLowerCase();
-        return type.indexOf("image/") === 0 || type.indexOf("video/") === 0 || type.indexOf("pdf") !== -1 || name.slice(-4) === ".pdf" || isLomdaFile(f);
+        return type.indexOf("image/") === 0 || type.indexOf("video/") === 0 || type.indexOf("pdf") !== -1 || name.slice(-4) === ".pdf" || isLomdaFile(f) || isHtmlUploadFile(f);
       });
       if (!list.length) {
-        showToast("אפשר לגרור תמונות, סרטונים, קובצי PDF, או HTML/ZIP של לומדה");
+        showToast("אפשר להעלות HTML, PDF, תמונה, סרטון או ZIP");
         return;
       }
       pendingFiles = list;
@@ -2914,8 +3002,8 @@
         renderAids();
         showToast(anyLocal ? "העלאת קבצים תופעל בקרוב" : "נשמר");
       }).catch(function (err) {
-        if (err && err.message === "pick-lomda") showToast("קובץ HTML או ZIP יש לשמור כלומדה");
-        else if (err && err.message === "type") showToast("אפשר לגרור תמונות, סרטונים, קובצי PDF, או HTML/ZIP של לומדה");
+        if (err && err.message === "pick-lomda") showToast("קובץ ZIP יש לשמור כלומדה");
+        else if (err && err.message === "type") showToast("אפשר להעלות HTML, PDF, תמונה, סרטון או ZIP");
         else showToast("השמירה נכשלה");
       });
     }
