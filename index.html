@@ -1130,6 +1130,11 @@
     .user-avatar .user-avatar-fallback { font: 800 1rem/1 inherit; color: #1c140c; display: inline-flex; align-items: center; justify-content: center; }
     .user-avatar .user-avatar-fallback svg { width: 20px; height: 20px; }
     #aidShow .aid-show-tools #aidFsBtn, #aidFsBtn.icon-only:has(.aid-fs-label) { width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
+    #kindUploadStatus { font-weight: 800; color: #1c140c; background: #fff3bf; border: 1px solid #c9a227; border-radius: 999px; padding: 4px 12px; }
+    #kindUploadStatus[hidden] { display: none; }
+    #kindPick.is-uploading button { opacity: 0.55; cursor: progress; }
+    #dropzone.is-uploading { opacity: 0.6; pointer-events: none; }
+    #kindPick button:disabled { cursor: progress; }
   </style>
 </head>
 <body>
@@ -2025,7 +2030,9 @@
       if (row.type === "youtube" || row.type === "video" || row.type === "quote" || row.type === "link" || row.type === "lomda") return false;
       if (window.AidView && AidView.isHtmlWorksheet(row)) return true;
       if (row.type === "html") return false;
-      return kindOf(row) === "דף עבודה";
+      var k = kindOf(row);
+        // Images (saved as תמונה / מבחן / דף עבודה) are printable worksheets too.
+        return k === "דף עבודה" || k === "תמונה" || k === "מבחן";
     }
     function isPrintableAid(row) { return isWorksheetAid(row); }
     function worksheetPdfUrl(row) {
@@ -2524,7 +2531,7 @@
         perek: here.perek,
         mish: here.mish
       };
-      YHAccounts.addAid("berakhot", item).then(function (saved) {
+      return YHAccounts.addAid("berakhot", item).then(function (saved) {
         document.getElementById(urlSel).value = "";
         document.getElementById(titleSel).value = "";
         if (saved) sessionItems.push(saved);
@@ -2778,7 +2785,7 @@
         perek: here.perek,
         mish: here.mish
       };
-      YHAccounts.listAids("berakhot", { perek: here.perek, mish: here.mish }).then(function (rows) {
+      return YHAccounts.listAids("berakhot", { perek: here.perek, mish: here.mish }).then(function (rows) {
         var dup = (rows || []).some(function (row) { return row.youtubeId === vid; }) || sessionItems.some(function (row) { return row.youtubeId === vid && belongsToCurrent(row); });
         if (dup) {
           showToast("הסרטון כבר שמור למשנה הזו");
@@ -2813,6 +2820,7 @@
       if (h) var it = current();
       h.textContent = "עזרי שיעור · " + "פרק " + LETTERS[it.perek - 1] + "׳ משנה " + LETTERS[it.mish - 1] + "׳";
     }
+var registryCachePromise = null;
     function loadMaterials(target) {
       var here = target || current();
       function finish(items) {
@@ -2833,12 +2841,16 @@
           return { items: items };
         }).catch(function () { return { items: items }; });
       }
-      var registry = asset("חומרים/רישום.json");
-      var url = registry + (registry.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now();
-      return fetch(url, { cache: "no-store" }).then(function (res) {
+        function loadRegistryJson() {
+    if (!registryCachePromise) {
+      registryCachePromise = fetch(asset("חומרים/רישום.json"), { cache: "no-cache" }).then(function (res) {
         if (!res.ok) throw new Error("registry");
         return res.json();
-      }).then(function (data) {
+      }).catch(function (err) { registryCachePromise = null; throw err; });
+    }
+    return registryCachePromise.then(function (data) { return JSON.parse(JSON.stringify(data || {})); });
+  }
+  return loadRegistryJson().then(function (data) {
         return finish((data && data.items) || []);
       }).catch(function () { return finish([]); });
     }
@@ -2864,6 +2876,7 @@
           if (row.type === "youtube") {
             var thumb = document.createElement("img");
             thumb.alt = "";
+            thumb.loading = "lazy"; thumb.decoding = "async";
             thumb.src = "https://img.youtube.com/vi/" + row.youtubeId + "/hqdefault.jpg";
             thumb.onerror = function () {
               var pdf = document.createElement("div");
@@ -2906,6 +2919,7 @@
           } else if (row.pages && row.pages[0]) {
             var img = document.createElement("img");
             img.alt = "";
+            img.loading = "lazy"; img.decoding = "async";
             img.src = row.pages[0];
             card.appendChild(img);
           } else {
@@ -2967,7 +2981,76 @@
         showToast("יש לפתוח את התוכנה דרך פתח.bat כדי לשמור עזרים בתיקייה");
       });
     }
+
+    /* ===== Upload guard: one save per click, with an immediate "מעלה…" indication ===== */
+    var uploadInFlight = false;
+    function setKindPickBusy(on, text) {
+      var pick = document.getElementById("kindPick");
+      if (!pick) return;
+      pick.classList.toggle("is-uploading", !!on);
+      pick.setAttribute("aria-busy", on ? "true" : "false");
+      var status = document.getElementById("kindUploadStatus");
+      if (!status) {
+        status = document.createElement("span");
+        status.id = "kindUploadStatus";
+        status.className = "kind-upload-status";
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+        pick.appendChild(status);
+      }
+      status.hidden = !on;
+      status.textContent = on ? (text || "מעלה…") : "";
+      Array.prototype.forEach.call(pick.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+      var input = document.getElementById("aidFiles");
+      if (input) input.disabled = !!on;
+      var dz = document.getElementById("dropzone");
+      if (dz) { dz.classList.toggle("is-uploading", !!on); dz.setAttribute("aria-disabled", on ? "true" : "false"); }
+    }
+    function startKindUpload(kind, btn) {
+      if (uploadInFlight) return;
+      var files = pendingFiles;
+      pendingFiles = [];
+      if (!files || !files.length) { showToast("בחרו קובץ להעלאה"); return; }
+      uploadInFlight = true;
+      var label = files.length > 1 ? "מעלה " + files.length + " קבצים…" : "מעלה…";
+      setKindPickBusy(true, label);
+      if (btn) { btn.dataset.label = btn.textContent; btn.textContent = "מעלה…"; }
+      var result;
+      try { result = addFiles(files, kind); } catch (e) { result = Promise.reject(e); }
+      Promise.resolve(result).catch(function () {}).then(function () {
+        uploadInFlight = false;
+        if (btn && btn.dataset.label) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+        setKindPickBusy(false);
+        pendingFiles = [];
+        var pick = document.getElementById("kindPick");
+        if (pick) pick.hidden = true;
+        var input = document.getElementById("aidFiles");
+        if (input) input.value = "";
+      });
+    }
+    var saveBtnBusy = {};
+    function guardSaveButton(id, busyText, fn) {
+      return function () {
+        if (saveBtnBusy[id]) return;
+        var btn = document.getElementById(id);
+        var args = arguments;
+        var result;
+        try { result = fn.apply(null, args); } catch (e) { result = null; }
+        if (!result || typeof result.then !== "function") return result;
+        saveBtnBusy[id] = true;
+        var old = "";
+        if (btn) { old = btn.textContent; btn.disabled = true; btn.textContent = busyText; btn.setAttribute("aria-busy", "true"); }
+        var release = function () {
+          saveBtnBusy[id] = false;
+          if (btn) { btn.disabled = false; btn.textContent = old; btn.removeAttribute("aria-busy"); }
+        };
+        result.then(release, release);
+        return result;
+      };
+    }
+
     function hideKindPick() {
+      if (uploadInFlight) return;
       pendingFiles = [];
       document.getElementById("kindPick").hidden = true;
     }
@@ -2982,6 +3065,7 @@
       return type.indexOf("zip") !== -1 || /\.zip$/i.test(name);
     }
     function askKind(files) {
+      if (uploadInFlight) return;
       if (!isOwner()) return;
       var list = Array.from(files || []).filter(function (f) {
         var type = (f.type || "").toLowerCase();
@@ -3029,8 +3113,9 @@
           });
         });
       });
-      chain.then(function () {
-        hideKindPick();
+      return chain.then(function () {
+        pendingFiles = [];
+        document.getElementById("kindPick").hidden = true;
         renderAids();
         showToast(anyLocal ? "העלאת קבצים תופעל בקרוב" : "נשמר");
       }).catch(function (err) {
@@ -3041,7 +3126,7 @@
     }
     var dropzone = document.getElementById("dropzone");
     var aidFiles = document.getElementById("aidFiles");
-    dropzone.addEventListener("click", function () { aidFiles.click(); });
+    dropzone.addEventListener("click", function () { if (uploadInFlight) return; aidFiles.click(); });
     aidFiles.addEventListener("change", function () { askKind(aidFiles.files); aidFiles.value = ""; });
     ;["dragenter", "dragover"].forEach(function (name) {
       dropzone.addEventListener(name, function (e) {
@@ -3053,10 +3138,11 @@
     dropzone.addEventListener("drop", function (e) {
       e.preventDefault();
       dropzone.classList.remove("is-over");
+      if (uploadInFlight) return;
       askKind(e.dataTransfer.files);
     });
     document.querySelectorAll("#kindPick [data-kind]").forEach(function (btn) {
-      btn.onclick = function () { addFiles(pendingFiles, btn.getAttribute("data-kind")); };
+      btn.onclick = function () { startKindUpload(btn.getAttribute("data-kind"), btn); };
     });
     document.getElementById("kindCancel").onclick = hideKindPick;
     document.getElementById("aidsBtn").onclick = function () {
@@ -3097,20 +3183,20 @@
     document.addEventListener("webkitfullscreenchange", function () { setTimeout(syncAidFsLabel, 30); });
     document.getElementById("aidZoomIn").onclick = function () { setAidZoom(aidZoom + 0.15); };
     document.getElementById("aidZoomOut").onclick = function () { setAidZoom(aidZoom - 0.15); };
-    document.getElementById("ytAdd").onclick = function () {
-      addYoutubeLink(document.getElementById("ytUrl").value);
-    };
+    document.getElementById("ytAdd").onclick = guardSaveButton("ytAdd", "שומר…", function () {
+      return addYoutubeLink(document.getElementById("ytUrl").value);
+    });
     document.getElementById("ytUrl").addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
         event.preventDefault();
-        addYoutubeLink(document.getElementById("ytUrl").value);
+        document.getElementById("ytAdd").click();
       }
     });
     var linkAddType = "link";
-    function addChosenLink() { addUrlAid(linkAddType, "siteTitle", "siteUrl"); }
-    document.getElementById("siteAdd").onclick = addChosenLink;
+    function addChosenLink() { return addUrlAid(linkAddType, "siteTitle", "siteUrl"); }
+    document.getElementById("siteAdd").onclick = guardSaveButton("siteAdd", "שומר…", addChosenLink);
     document.getElementById("siteUrl").addEventListener("keydown", function (event) {
-      if (event.key === "Enter") { event.preventDefault(); addChosenLink(); }
+      if (event.key === "Enter") { event.preventDefault(); document.getElementById("siteAdd").click(); }
     });
     document.querySelectorAll("#linkKind [data-link-type]").forEach(function (btn) {
       btn.onclick = function () {
@@ -3195,7 +3281,7 @@
       };
       var old = editingQuote;
       if (old && !belongsToCurrent(old, here)) { old = null; clearQuoteForm(); }
-      YHAccounts.addAid("berakhot", item).then(function (saved) {
+      return YHAccounts.addAid("berakhot", item).then(function (saved) {
         if (!saved) {
           showToast("השמירה נכשלה");
           return;
@@ -3216,12 +3302,12 @@
         });
       }).catch(function () { showToast("השמירה נכשלה"); });
     }
-    document.getElementById("quoteSave").onclick = saveQuote;
+    document.getElementById("quoteSave").onclick = guardSaveButton("quoteSave", "שומר…", saveQuote);
     document.getElementById("quoteCancelEdit").onclick = clearQuoteForm;
     document.getElementById("quoteText").addEventListener("keydown", function (event) {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
-        saveQuote();
+        document.getElementById("quoteSave").click();
       }
     });
 

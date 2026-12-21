@@ -52,6 +52,7 @@
   }
 
   function emit(name) {
+    if (name === "yh-aids-changed") clearAidCaches();
     try { global.dispatchEvent(new CustomEvent(name)); } catch (e) {}
   }
 
@@ -367,14 +368,14 @@
   function attachStorageUrls(row) {
     if (!storageOn() || !storage || !sdk || !row.storagePath) return Promise.resolve(row);
     var base = String(row.storagePath).replace(/\/[^/]+$/, "");
-    var jobs = [sdk.getDownloadURL(sdk.ref(storage, row.storagePath)).then(function (url) { row.file = url; }).catch(function () {})];
+    var jobs = [cachedDownloadUrl(row.storagePath, function () { return sdk.getDownloadURL(sdk.ref(storage, row.storagePath)); }).then(function (url) { row.file = url; }).catch(function () {})];
     var count = Number(row.pageCount) || 0;
     if (count > 0) {
       row.pages = [];
       var i;
       for (i = 1; i <= count; i++) {
         (function (n) {
-          jobs.push(sdk.getDownloadURL(sdk.ref(storage, base + "/p" + pad2(n) + ".jpg")).then(function (url) {
+          jobs.push(cachedDownloadUrl(base + "/p" + pad2(n) + ".jpg", function () { return sdk.getDownloadURL(sdk.ref(storage, base + "/p" + pad2(n) + ".jpg")); }).then(function (url) {
             row.pages[n - 1] = url;
           }).catch(function () {}));
         })(i);
@@ -386,7 +387,50 @@
     });
   }
 
+
+  /* In-memory caches: the cloud list per user+site and Storage download URLs.
+     Cleared when this tab saves/deletes an aid, and when the signed-in user changes. */
+  var cloudListCache = {};
+  var cloudListInflight = {};
+  var downloadUrlCache = {};
+  var CLOUD_CACHE_MS = 120000;
+  function clearAidCaches() { cloudListCache = {}; cloudListInflight = {}; downloadUrlCache = {}; }
+  function cachedCloudList(key, loader) {
+    var hit = cloudListCache[key];
+    if (hit && Date.now() - hit.at < CLOUD_CACHE_MS) return Promise.resolve(hit.rows);
+    if (cloudListInflight[key]) return cloudListInflight[key];
+    var job = loader().then(function (rows) {
+      if (cloudListInflight[key] === job) {
+        cloudListCache[key] = { at: Date.now(), rows: rows };
+        delete cloudListInflight[key];
+      }
+      return rows;
+    }, function (err) {
+      if (cloudListInflight[key] === job) delete cloudListInflight[key];
+      throw err;
+    });
+    cloudListInflight[key] = job;
+    return job;
+  }
+  function cachedDownloadUrl(path, loader) {
+    if (downloadUrlCache[path]) return downloadUrlCache[path];
+    var job = loader().then(function (url) {
+      if (!url) delete downloadUrlCache[path];
+      return url;
+    }, function (err) { delete downloadUrlCache[path]; throw err; });
+    downloadUrlCache[path] = job;
+    return job;
+  }
+
   function loadCloud(site) {
+    if (!db || !sdk || !fbUser) return Promise.resolve([]);
+    var key = fbUser.uid + "|" + site;
+    return cachedCloudList(key, function () { return loadCloudFresh(site); }).then(function (rows) {
+      return rows.map(function (row) { return Object.assign({}, row, row.mishnayot ? { mishnayot: row.mishnayot.slice() } : {}); });
+    });
+  }
+
+  function loadCloudFresh(site) {
     if (!db || !sdk || !fbUser) return Promise.resolve([]);
     var q = sdk.query(sdk.collectionGroup(db, "aids"), sdk.where("site", "==", site));
     return sdk.getDocs(q).then(function (snap) {
@@ -535,6 +579,8 @@
       }
       if (!fbUser) return [];
       return loadCloud(site).then(function (cloud) {
+        // Resolve Storage URLs only for the aids of the current mishnah / filter.
+        cloud = cloud.filter(function (row) { return matches(row, filter); });
         return Promise.all(cloud.map(attachStorageUrls)).then(function (readyRows) {
           return allLocalRows().then(function (local) {
             var extra = [];
@@ -664,6 +710,10 @@
   }
 
   function addAid(site, row, file) {
+    return Promise.resolve(addAidUncached(site, row, file)).then(function (saved) { clearAidCaches(); return saved; }, function (err) { clearAidCaches(); throw err; });
+  }
+
+  function addAidUncached(site, row, file) {
     row = row || {};
     if (!isOwner()) return Promise.resolve(null);
     if (!SITES[site]) return Promise.reject(new Error("site"));
@@ -1061,6 +1111,7 @@
 
   function signOut() {
     fbUser = null;
+    clearAidCaches();
     adminCache = false;
     if (!auth || !sdk) return Promise.resolve();
     return sdk.signOut(auth).catch(function () {});
@@ -1128,6 +1179,7 @@
         try { if (storage) sdk.connectStorageEmulator(storage, "127.0.0.1", 9199); } catch (e) {}
       }
       sdk.onAuthStateChanged(auth, function (next) {
+        if ((next && next.uid) !== (fbUser && fbUser.uid)) clearAidCaches();
         fbUser = next || null;
         if (!next || next.uid !== migrationUid) {
           migrationOffered = false;
