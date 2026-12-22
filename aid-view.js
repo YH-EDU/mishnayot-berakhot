@@ -185,7 +185,7 @@
     'html[data-yh-proj="1"] .pages-wrapper{width:auto !important;max-width:none !important;overflow:visible !important;align-items:center !important;gap:16px !important;}',
     'html[data-yh-proj="1"] .yh-proj-sheet img,html[data-yh-proj="1"] .page-container img,html[data-yh-proj="1"] .yh-proj-sheet table,html[data-yh-proj="1"] .page-container table{max-width:100% !important;}',
     /* The worksheet's own print/answer buttons sit on top of the answer lines. The site toolbar keeps those actions. */
-    'html[data-yh-proj="1"] .floating-controls,html[data-yh-proj="1"] .no-print{display:none !important;}',
+    'html[data-yh-proj="1"] .floating-controls,html[data-yh-proj="1"] .no-print,html[data-yh-proj="1"] .yh-hide-chrome{display:none !important;}',
     '@media print{html[data-yh-proj] .yh-proj-sheet,html[data-yh-proj] .page-container{box-shadow:none !important;margin:0 !important;}}'
   ].join("\n");
 
@@ -267,6 +267,44 @@
       (doc.head || doc.documentElement).appendChild(st);
     }
   }
+  function isPrintControl(el) {
+    if (!el || !el.getAttribute) return false;
+    var tag = el.tagName;
+    var role = el.getAttribute("role") || "";
+    var click = String(el.getAttribute("onclick") || "");
+    var labeled = tag === "BUTTON" || tag === "A" || role === "button" ||
+      (tag === "INPUT" && /^(button|submit)$/i.test(el.type || "")) ||
+      /window\.print|\.print\s*\(/.test(click);
+    if (!labeled) return false;
+    var text = String(el.textContent || el.value || el.getAttribute("aria-label") || "");
+    return /window\.print|\.print\s*\(/.test(click) || /הדפס/.test(text);
+  }
+  // A screen-only bar above the form, with its own print button. The site toolbar already prints.
+  function chromeBarFor(btn, doc) {
+    var el = btn;
+    var best = btn;
+    var vw = (doc.body && doc.body.clientWidth) || doc.documentElement.clientWidth || 0;
+    while (el && el !== doc.body && el !== doc.documentElement) {
+      if (el.querySelector && el.querySelector("input, textarea, select, .write-line, .writing-lines")) break;
+      var sheet = el.classList && (el.classList.contains("page-container") || el.classList.contains("yh-proj-sheet"));
+      if (sheet && el.offsetHeight > 180) break;
+      var wide = vw > 0 && el.offsetWidth >= vw * 0.55;
+      var short = el.offsetHeight > 0 && el.offsetHeight <= 180;
+      var toolbar = /^(HEADER|NAV)$/.test(el.tagName) && short;
+      if ((wide && short) || toolbar) best = el;
+      el = el.parentElement;
+    }
+    return best;
+  }
+  function hideWorksheetChrome(doc) {
+    if (!doc || !doc.body) return;
+    var nodes = doc.body.querySelectorAll("button, a, input, [role='button'], [onclick]");
+    Array.prototype.forEach.call(nodes, function (btn) {
+      if (!isPrintControl(btn)) return;
+      var bar = chromeBarFor(btn, doc);
+      if (bar && bar.classList) bar.classList.add("yh-hide-chrome");
+    });
+  }
   function applyHtmlMode(frame, mode, lomda) {
     var doc;
     try { doc = frame.contentDocument; } catch (e) { doc = null; }
@@ -279,6 +317,7 @@
         return false;
       }
       doc.documentElement.setAttribute("data-yh-proj", "1");
+      hideWorksheetChrome(doc);
       return marked;
     }
     doc.documentElement.removeAttribute("data-yh-proj");
